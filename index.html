@@ -126,6 +126,11 @@
     .nav-tab[aria-current="page"] { color: var(--text); background: color-mix(in srgb,var(--primary) 14%,var(--surface)); }
     .nav-tab.home-tab { min-height: 76px; background: #5154CD; color: white; margin-top: -18px; border: 4px solid var(--surface); border-radius: 20px; }
     .home-tab .nav-icon { font-size: 30px; }
+    .flashcard-face { width: 100%; min-height: 170px; background: var(--surface); color: var(--text); border: 2px solid var(--primary); display: grid; place-content: center; gap: 10px; }
+    .flashcard-face strong { font-size: clamp(25px, 7vw, 38px); }
+    .flashcard-face small { font-weight: 500; color: var(--muted); }
+    .flash-actions { display: flex; gap: 8px; }
+    .flash-actions button { flex: 1; }
   </style>
 </head>
 <body>
@@ -203,7 +208,12 @@
   </main>
   <main id="tab-page" class="home" hidden>
     <h1 class="home-brand">DuoLearn</h1>
-    <section class="lesson-card"><h2 id="tab-heading"></h2><p id="tab-description"></p><div id="settings-options" hidden><button id="open-policies" type="button" class="answer-choice">🛡️ Policyer och säkerhet →</button></div></section>
+    <section class="lesson-card"><h2 id="tab-heading"></h2><p id="tab-description"></p><div id="flashcards-panel" hidden>
+      <p id="flash-count" aria-live="polite"></p>
+      <button id="flash-face" class="flashcard-face" type="button"><strong id="flash-word"></strong><small id="flash-label"></small></button>
+      <button id="flash-audio" type="button" class="answer-choice">🔊 Lyssna på tyska</button>
+      <div class="flash-actions"><button id="flash-prev" type="button" class="answer-choice">← Föregående</button><button id="flash-next" type="button">Nästa →</button></div>
+      </div><div id="settings-options" hidden><button id="open-policies" type="button" class="answer-choice">🛡️ Policyer och säkerhet →</button></div></section>
   </main>
   <main id="settings-policy" class="home" hidden>
     <button id="back-settings" class="skip">← Tillbaka till inställningar</button>
@@ -358,13 +368,26 @@
   <script>
     (() => {
       const nav=document.getElementById("bottom-nav"), home=document.getElementById("home"), page=document.getElementById("tab-page");
-      const tabs={texts:["Texts","Reading practice is coming soon."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Vocabulary practice is coming soon."],settings:["Inställningar","Hantera dina inställningar och läs om integritet."]};
+      const tabs={texts:["Texts","Reading practice is coming soon."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Träna de åtta orden från lektion 1 och 2. Försök minnas betydelsen innan du vänder kortet."],settings:["Inställningar","Hantera dina inställningar och läs om integritet."]};
+      const cards=[["Hallo","Hej"],["Ja","Ja"],["Nein","Nej"],["Danke","Tack"],["Bitte","Snälla / varsågod"],["Tschüss","Hej då"],["Guten","God (i Guten Morgen)"],["Morgen","Morgon"]];
+      let cardIndex=0, flipped=false;
+      function drawCard(){
+        document.getElementById("flash-count").textContent=(cardIndex+1)+" / "+cards.length;
+        document.getElementById("flash-word").textContent=cards[cardIndex][flipped?1:0];
+        document.getElementById("flash-label").textContent=flipped?"Svenska · Tryck för att vända":"Tyska · Tryck för att visa betydelsen";
+      }
+      document.getElementById("flash-face").onclick=()=>{flipped=!flipped;drawCard();};
+      document.getElementById("flash-prev").onclick=()=>{cardIndex=(cardIndex+cards.length-1)%cards.length;flipped=false;drawCard();};
+      document.getElementById("flash-next").onclick=()=>{cardIndex=(cardIndex+1)%cards.length;flipped=false;drawCard();};
+      document.getElementById("flash-audio").onclick=()=>{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(cards[cardIndex][0]);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}};
+      drawCard();
       document.getElementById("open-policies").onclick=()=>{page.hidden=true;document.getElementById("settings-policy").hidden=false;window.scrollTo(0,0);};
       document.getElementById("back-settings").onclick=()=>{document.getElementById("settings-policy").hidden=true;page.hidden=false;window.scrollTo(0,0);};
       nav.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
         const key=button.dataset.page;
         document.getElementById("settings-policy").hidden=true;
         document.getElementById("settings-options").hidden=key!=="settings";
+        document.getElementById("flashcards-panel").hidden=key!=="flashcards";
         home.hidden=key!=="home";page.hidden=key==="home";
         if(key!=="home"){document.getElementById("tab-heading").textContent=tabs[key][0];document.getElementById("tab-description").textContent=tabs[key][1];}
         nav.querySelectorAll("button").forEach(b=>b.removeAttribute("aria-current"));
