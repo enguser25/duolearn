@@ -92,6 +92,11 @@
     @media (prefers-reduced-motion: reduce) {
       .option span { transition: none; }
     }
+    .policy-card { background: var(--surface); border: 1px solid #94A3B855; border-radius: 16px; padding: 16px; margin: 10px 0; }
+    .policy-card h2 { font-size: 16px; margin: 0 0 6px; }
+    .policy-card p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0; }
+    .policy-agreement { display: flex; align-items: flex-start; gap: 12px; margin-top: 22px; font-size: 14px; line-height: 1.6; cursor: pointer; }
+    .policy-agreement input { accent-color: var(--primary); width: 20px; height: 20px; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -116,6 +121,35 @@
     </div>
   </main>
 
+  <main id="policy" class="onboarding" hidden>
+    <div class="panel">
+      <div class="brand">DuoLearn</div>
+      <h1 id="policy-title" tabindex="-1">Your privacy matters.</h1>
+      <p class="subtitle">Before you get started, please review our basic Terms of Use and Privacy Notice.</p>
+      <section class="policy-card">
+        <h2>🔒 Your privacy</h2>
+        <p>Your optional referral answer and onboarding preferences are stored in your browser. Clearing site data removes them. This prototype does not require an account. GitHub hosts the site, and Google Fonts provides the typeface; these services may receive technical connection data such as your IP address.</p>
+      </section>
+      <section class="policy-card">
+        <h2>🎓 Learning first</h2>
+        <p>DuoLearn is an educational project designed to help you learn German. Learning materials may contain errors and are not an official language qualification.</p>
+      </section>
+      <section class="policy-card">
+        <h2>🛡️ Fair use</h2>
+        <p>Use the site responsibly. Do not spam, abuse automated tools, intentionally disrupt the service or infringe anyone's intellectual property rights.</p>
+      </section>
+      <section class="policy-card">
+        <h2>🔄 Always improving</h2>
+        <p>Features and content may change as DuoLearn develops. Important policy updates will be shown again.</p>
+      </section>
+      <form id="policy-form">
+        <label class="policy-agreement"><input id="policy-agree" type="checkbox" required><span>I agree to the Terms of Use and acknowledge the Privacy Notice.</span></label>
+        <button id="policy-continue" type="submit" disabled>Continue</button>
+      </form>
+      <p class="subtitle" style="font-size:12px;margin-top:16px">Prototype policy · Version 1</p>
+    </div>
+  </main>
+
   <script>
     (() => {
       const completedKey = "duolearn_onboarding_source_completed";
@@ -127,7 +161,30 @@
       let completed = false;
       try { completed = localStorage.getItem(completedKey) === "true"; } catch (_) {}
 
+      const policyVersion = "1";
+      const policyKey = "duolearn_policy_version";
+      const policy = document.getElementById("policy");
+      const agreement = document.getElementById("policy-agree");
+      const policyContinue = document.getElementById("policy-continue");
+      let accepted = false;
+      try { accepted = localStorage.getItem(policyKey) === policyVersion; } catch (_) {}
+      function showPolicy() {
+        policy.hidden = accepted;
+        if (!accepted) document.getElementById("policy-title").focus();
+      }
       if (!completed) onboarding.hidden = false;
+      else showPolicy();
+
+      agreement.addEventListener("change", () => {
+        policyContinue.disabled = !agreement.checked;
+      });
+      document.getElementById("policy-form").addEventListener("submit", event => {
+        event.preventDefault();
+        if (!agreement.checked) return;
+        try { localStorage.setItem(policyKey, policyVersion); } catch (_) {}
+        accepted = true;
+        policy.hidden = true;
+      });
 
       form.addEventListener("change", () => {
         continueButton.disabled = !form.querySelector('input[name="source"]:checked');
@@ -139,6 +196,7 @@
           localStorage.setItem(completedKey, "true");
         } catch (_) {}
         onboarding.hidden = true;
+        showPolicy();
       }
 
       form.addEventListener("submit", (event) => {
