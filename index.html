@@ -117,6 +117,14 @@
     .progress-track div { background: var(--primary); height: 100%; }
     .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .match-grid button[aria-pressed="true"] { outline: 3px solid var(--primary); }
+    .home { padding-bottom: 125px; }
+    .bottom-nav { position: fixed; z-index: 10; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid #94A3B855; padding: 8px 6px calc(8px + env(safe-area-inset-bottom, 0px)); }
+    .nav-inner { max-width: 620px; margin: auto; display: grid; grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr; align-items: end; gap: 4px; }
+    .nav-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 8px 2px; min-height: 58px; background: transparent; color: var(--muted); font-size: clamp(10px,2.8vw,13px); border-radius: 14px; }
+    .nav-icon { font-size: 23px; line-height: 1.2; }
+    .nav-tab[aria-current="page"] { color: var(--text); background: color-mix(in srgb,var(--primary) 14%,var(--surface)); }
+    .nav-tab.home-tab { min-height: 76px; background: #5154CD; color: white; margin-top: -18px; border: 4px solid var(--surface); border-radius: 20px; }
+    .home-tab .nav-icon { font-size: 30px; }
   </style>
 </head>
 <body>
@@ -185,6 +193,19 @@
       <button id="start-lesson">Start lesson</button>
     </section>
   </main>
+  <main id="tab-page" class="home" hidden>
+    <h1 class="home-brand">DuoLearn</h1>
+    <section class="lesson-card"><h2 id="tab-heading"></h2><p id="tab-description"></p></section>
+  </main>
+  <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation" hidden>
+    <div class="nav-inner">
+      <button class="nav-tab" data-page="texts"><span class="nav-icon" aria-hidden="true">📖</span>Texts</button>
+      <button class="nav-tab" data-page="quiz"><span class="nav-icon" aria-hidden="true">📝</span>Quiz</button>
+      <button class="nav-tab home-tab" data-page="home" aria-current="page"><span class="nav-icon" aria-hidden="true">🏠</span>Home</button>
+      <button class="nav-tab" data-page="flashcards"><span class="nav-icon" aria-hidden="true">🗂️</span>Flashcards</button>
+      <button class="nav-tab" data-page="settings"><span class="nav-icon" aria-hidden="true">⚙️</span>Settings</button>
+    </div>
+  </nav>
   <main id="lesson" class="home" hidden>
     <button id="exit-lesson" class="skip">← Back to home</button>
     <section id="lesson-content" class="lesson-card"></section>
@@ -211,6 +232,7 @@
       function showPolicy() {
         policy.hidden = accepted;
         home.hidden = !accepted;
+        document.getElementById("bottom-nav").hidden = !accepted;
         if (!accepted) document.getElementById("policy-title").focus();
       }
       if (!completed) onboarding.hidden = false;
@@ -226,6 +248,7 @@
         accepted = true;
         policy.hidden = true;
         home.hidden = false;
+        document.getElementById("bottom-nav").hidden = false;
       });
 
       form.addEventListener("change", () => {
@@ -270,10 +293,10 @@
       const norm=s=>s.trim().toLocaleLowerCase("de").replace(/[.!?]+$/,"").replace(/\s+/g," ");
       const speak=s=>{ if ("speechSynthesis" in window) { const u=new SpeechSynthesisUtterance(s);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u); } };
       function button(label,fn,cls=""){const b=document.createElement("button");b.textContent=label;b.className=cls;b.onclick=fn;return b;}
-      function showHome(){lesson.hidden=true;home.hidden=false;}
+      function showHome(){lesson.hidden=true;home.hidden=false;document.getElementById("bottom-nav").hidden=false;}
       document.getElementById("exit-lesson").onclick=showHome;
       document.getElementById("start-lesson").onclick=()=>{
-        home.hidden=true;lesson.hidden=false;i=0;mistakes=0;
+        home.hidden=true;lesson.hidden=false;document.getElementById("bottom-nav").hidden=true;i=0;mistakes=0;
         render();
       };
       function render(){
@@ -297,6 +320,19 @@
         if(q.type==="match"){const grid=document.createElement("div");grid.className="match-grid";const sv={Hello:"Hej",Yes:"Ja",No:"Nej","Thank you":"Tack",I:"Jag",am:"är",here:"här",tired:"trött","Please / You\u0027re welcome":"Varsågod / snälla"};let selected=-1,matched=new Set();const left=[],right=[];const order=[2,0,3,1];for(let j=0;j<4;j++){const l=button(q.pairs[j][0],()=>{selected=j;left.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===j)));},"answer-choice");left.push(l);const k=order[j];const r=button(sv[q.pairs[k][1]],()=>{if(selected<0)return;if(selected===k){matched.add(k);left[k].disabled=true;right[k].disabled=true;left[k].setAttribute("aria-pressed","false");selected=-1;feedback.textContent="Rätt ordpar!";if(matched.size===4)done();}else{mistakes++;feedback.textContent="Försök igen!";}},"answer-choice");right[k]=r;grid.append(l,r);}body.append(grid);}
       }
       try{if(localStorage.getItem("duolearn_lesson1_done")==="true")markCompleted()}catch(_){}
+    })();
+  </script>
+  <script>
+    (() => {
+      const nav=document.getElementById("bottom-nav"), home=document.getElementById("home"), page=document.getElementById("tab-page");
+      const tabs={texts:["Texts","Reading practice is coming soon."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Vocabulary practice is coming soon."],settings:["Settings","Settings are coming soon."]};
+      nav.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
+        const key=button.dataset.page;
+        home.hidden=key!=="home";page.hidden=key==="home";
+        if(key!=="home"){document.getElementById("tab-heading").textContent=tabs[key][0];document.getElementById("tab-description").textContent=tabs[key][1];}
+        nav.querySelectorAll("button").forEach(b=>b.removeAttribute("aria-current"));
+        button.setAttribute("aria-current","page");window.scrollTo(0,0);
+      }));
     })();
   </script>
 </body>
