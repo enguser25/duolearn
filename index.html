@@ -97,6 +97,23 @@
     .policy-card p { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 0; }
     .policy-agreement { display: flex; align-items: flex-start; gap: 12px; margin-top: 22px; font-size: 14px; line-height: 1.6; cursor: pointer; }
     .policy-agreement input { accent-color: var(--primary); width: 20px; height: 20px; flex-shrink: 0; }
+    .home { max-width: 760px; margin: auto; padding: 36px 20px; }
+    .home-brand { color: var(--primary); font-size: clamp(38px,8vw,56px); font-weight: 800; letter-spacing: -.06em; }
+    .hero { background: #5154CD; color: white; padding: 26px; border-radius: 22px; margin: 24px 0; }
+    .hero h2 { margin: 8px 0; font-size: 26px; }
+    .hero p { margin-bottom: 0; }
+    .lesson-card { background: var(--surface); padding: 22px; border: 1px solid #94A3B855; border-radius: 18px; }
+    .lesson-card h2 { margin: 8px 0; }
+    .exercise { display: grid; gap: 12px; }
+    .exercise button, .word-bank button { margin: 0; width: auto; }
+    .answer-choice { background: var(--surface); color: var(--text); border: 2px solid #94A3B855; text-align: left; }
+    .word-bank { display: flex; flex-wrap: wrap; gap: 8px; }
+    .word-bank button { background: var(--surface); color: var(--text); border: 1px solid #94A3B855; padding: 10px; }
+    .exercise input { font: inherit; padding: 14px; border-radius: 12px; border: 1px solid #94A3B8; background: var(--surface); color: var(--text); width: 100%; }
+    .progress-track { height: 10px; border-radius: 10px; background: #94A3B844; overflow: hidden; margin: 18px 0; }
+    .progress-track div { background: var(--primary); height: 100%; }
+    .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .match-grid button[aria-pressed="true"] { outline: 3px solid var(--primary); }
   </style>
 </head>
 <body>
@@ -150,6 +167,25 @@
     </div>
   </main>
 
+  <main id="home" class="home" hidden>
+    <h1 class="home-brand">DuoLearn</h1>
+    <section class="hero">
+      <small>🇩🇪 YOUR GERMAN JOURNEY</small>
+      <h2>Every word is a step forward.</h2>
+      <p>Learn at your own pace. Small steps, real progress.</p>
+    </section>
+    <section class="lesson-card">
+      <small>PRE-A1 · LESSON 1</small>
+      <h2>Hallo! Your first German words</h2>
+      <p>Learn to say hello, yes, no and thank you.</p>
+      <p id="lesson-status" class="subtitle">10 exercises</p>
+      <button id="start-lesson">Start lesson</button>
+    </section>
+  </main>
+  <main id="lesson" class="home" hidden>
+    <button id="exit-lesson" class="skip">← Back to home</button>
+    <section id="lesson-content" class="lesson-card"></section>
+  </main>
   <script>
     (() => {
       const completedKey = "duolearn_onboarding_source_completed";
@@ -168,8 +204,10 @@
       const policyContinue = document.getElementById("policy-continue");
       let accepted = false;
       try { accepted = localStorage.getItem(policyKey) === policyVersion; } catch (_) {}
+      const home = document.getElementById("home");
       function showPolicy() {
         policy.hidden = accepted;
+        home.hidden = !accepted;
         if (!accepted) document.getElementById("policy-title").focus();
       }
       if (!completed) onboarding.hidden = false;
@@ -184,6 +222,7 @@
         try { localStorage.setItem(policyKey, policyVersion); } catch (_) {}
         accepted = true;
         policy.hidden = true;
+        home.hidden = false;
       });
 
       form.addEventListener("change", () => {
@@ -205,6 +244,58 @@
         if (selected) finish(selected.value);
       });
       skipButton.addEventListener("click", () => finish(null));
+    })();
+  </script>
+  <script>
+    (() => {
+      const home = document.getElementById("home"), lesson = document.getElementById("lesson"), area = document.getElementById("lesson-content");
+      const words = [["Hallo","Hello"],["Ja","Yes"],["Nein","No"],["Danke","Thank you"],["Bitte","Please / You're welcome"],["Ich","I"],["bin","am"],["hier","here"],["müde","tired"],["gut","good"],["Wie geht es dir?","How are you?"],["Mir geht es gut.","I'm doing well."],["Bis bald!","See you soon!"]];
+      const qs = [
+        {type:"match",pairs:words.slice(0,4)},
+        {type:"write",q:"Skriv 'hej' på tyska.",a:"Hallo"},
+        {type:"choice",q:"Wie geht es dir?",opts:["Mir geht es gut.","Nein.","Bis bald!"],a:"Mir geht es gut."},
+        {type:"build",q:"Jag är här.",tokens:["hier","Ich","bin"],a:"Ich bin hier"},
+        {type:"write",q:"Skriv 'tack' på tyska.",a:"Danke"},
+        {type:"choice",q:"Danke!",opts:["Nein.","Bitte!","Bis bald!"],a:"Bitte!"},
+        {type:"build",q:"Jag är trött.",tokens:["müde","bin","Ich"],a:"Ich bin müde"},
+        {type:"match",pairs:words.slice(5,9)},
+        {type:"choice",q:"Bis bald!",opts:["Bis bald!","Nein.","Danke!"],a:"Bis bald!"},
+        {type:"build",q:"Jag mår bra.",tokens:["gut","Mir","es","geht"],a:"Mir geht es gut"}
+      ];
+      let i=0, mistakes=0;
+      const norm=s=>s.trim().toLocaleLowerCase("de").replace(/[.!?]+$/,"").replace(/\s+/g," ");
+      const speak=s=>{ if ("speechSynthesis" in window) { const u=new SpeechSynthesisUtterance(s);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u); } };
+      function button(label,fn,cls=""){const b=document.createElement("button");b.textContent=label;b.className=cls;b.onclick=fn;return b;}
+      function showHome(){lesson.hidden=true;home.hidden=false;}
+      document.getElementById("exit-lesson").onclick=showHome;
+      document.getElementById("start-lesson").onclick=()=>{
+        home.hidden=true;lesson.hidden=false;i=0;mistakes=0;
+        area.innerHTML="<h2>Your first words</h2><p>Lär dig orden innan du börjar. Tryck för att lyssna.</p><div class='exercise'></div>";
+        const list=area.querySelector(".exercise");
+        const translations=["Hej","Ja","Nej","Tack","Snälla / varsågod","Jag","är","här","trött","bra","Hur mår du?","Jag mår bra.","Vi ses snart!"];
+        words.forEach(([de],j)=>list.append(button(de+" — "+translations[j]+" 🔊",()=>speak(de),"answer-choice")));
+        area.append(button("Start exercises",render)); window.scrollTo(0,0);
+      };
+      function render(){
+        window.scrollTo(0,0);
+        if(i===qs.length){
+          area.innerHTML="<h2>Lesson complete! 🎉</h2><p>10 of 10 exercises completed.</p><p>Attempts to improve: "+mistakes+"</p>";
+          try{localStorage.setItem("duolearn_lesson1_done","true")}catch(_){}
+          document.getElementById("lesson-status").textContent="Completed · Practice again anytime";
+          area.append(button("Back to home",showHome));return;
+        }
+        const q=qs[i];area.innerHTML="<small>EXERCISE "+(i+1)+" / 10</small><div class='progress-track'><div style='width:"+i*10+"%'></div></div><h2></h2><div class='exercise'></div><p role='status'></p>";
+        area.querySelector("h2").textContent=q.type==="match"?"Matcha orden":q.type==="choice"?"Välj ett passande svar":q.q;
+        const body=area.querySelector(".exercise"), feedback=area.querySelector("[role=status]");
+        let solved=false;
+        function check(a){if(solved)return;if(norm(a)===norm(q.a)){done()}else{mistakes++;feedback.textContent="Försök igen. Rätt svar: "+q.a;feedback.style.color="var(--error)";}}
+        function done(){if(solved)return;solved=true;body.querySelectorAll("button,input").forEach(el=>el.disabled=true);feedback.textContent="Rätt! Gut gemacht!";feedback.style.color="var(--success)";area.append(button("Continue",()=>{i++;render()}));}
+        if(q.type==="write"){const input=document.createElement("input");input.placeholder="Skriv på tyska";input.setAttribute("aria-label","Ditt svar");body.append(input,button("Kontrollera",()=>check(input.value)));input.onkeydown=e=>{if(e.key==="Enter")check(input.value)};}
+        if(q.type==="choice"){const prompt=document.createElement("p");prompt.textContent=q.q;body.append(prompt,button("🔊 Lyssna",()=>speak(q.q),"answer-choice"));q.opts.forEach(a=>body.append(button(a,()=>check(a),"answer-choice")));}
+        if(q.type==="build"){let selected=[];const target=document.createElement("div"), bank=document.createElement("div");target.className=bank.className="word-bank";target.style.minHeight="48px";function draw(){target.replaceChildren();bank.replaceChildren();selected.forEach(j=>target.append(button(q.tokens[j],()=>{selected=selected.filter(k=>k!==j);draw()})));q.tokens.forEach((w,j)=>{const b=button(w,()=>{selected.push(j);draw()});b.disabled=selected.includes(j);bank.append(b);});}body.append(target,bank,button("Kontrollera",()=>check(selected.map(j=>q.tokens[j]).join(" "))));draw();}
+        if(q.type==="match"){const grid=document.createElement("div");grid.className="match-grid";const sv={Hello:"Hej",Yes:"Ja",No:"Nej","Thank you":"Tack",I:"Jag",am:"är",here:"här",tired:"trött"};let selected=-1,matched=new Set();const left=[],right=[];const order=[2,0,3,1];for(let j=0;j<4;j++){const l=button(q.pairs[j][0],()=>{selected=j;left.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===j)));},"answer-choice");left.push(l);const k=order[j];const r=button(sv[q.pairs[k][1]],()=>{if(selected<0)return;if(selected===k){matched.add(k);left[k].disabled=true;right[k].disabled=true;left[k].setAttribute("aria-pressed","false");selected=-1;feedback.textContent="Rätt ordpar!";if(matched.size===4)done();}else{mistakes++;feedback.textContent="Försök igen!";}},"answer-choice");right[k]=r;grid.append(l,r);}body.append(grid);}
+      }
+      try{if(localStorage.getItem("duolearn_lesson1_done")==="true")document.getElementById("lesson-status").textContent="Completed · Practice again anytime"}catch(_){}
     })();
   </script>
 </body>
