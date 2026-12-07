@@ -270,11 +270,7 @@
       document.getElementById("exit-lesson").onclick=showHome;
       document.getElementById("start-lesson").onclick=()=>{
         home.hidden=true;lesson.hidden=false;i=0;mistakes=0;
-        area.innerHTML="<h2>Your first words</h2><p>Lär dig orden innan du börjar. Tryck för att lyssna.</p><div class='exercise'></div>";
-        const list=area.querySelector(".exercise");
-        const translations=["Hej","Ja","Nej","Tack","Snälla / varsågod","Jag","är","här","trött","bra","Hur mår du?","Jag mår bra.","Vi ses snart!"];
-        words.forEach(([de],j)=>list.append(button(de+" — "+translations[j]+" 🔊",()=>speak(de),"answer-choice")));
-        area.append(button("Start exercises",render)); window.scrollTo(0,0);
+        render();
       };
       function render(){
         window.scrollTo(0,0);
