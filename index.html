@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -37,9 +37,117 @@
       background: var(--background);
       color: var(--text);
     }
+    [hidden] { display: none !important; }
+    .onboarding {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 32px 18px;
+    }
+    .panel { width: min(100%, 480px); }
+    .brand {
+      color: var(--primary);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -.05em;
+      margin-bottom: 32px;
+    }
+    h1 { font-size: clamp(26px, 5vw, 34px); line-height: 1.2; margin: 0 0 10px; letter-spacing: -.04em; }
+    .subtitle { color: var(--muted); margin: 0 0 24px; }
+    fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; }
+    legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .option { display: block; position: relative; cursor: pointer; }
+    .option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .option span {
+      display: flex;
+      align-items: center;
+      min-height: 58px;
+      padding: 14px 18px;
+      border: 2px solid #DDE1EC;
+      border-radius: 16px;
+      background: var(--surface);
+      font-weight: 700;
+      transition: border-color .15s, background-color .15s;
+    }
+    .option input:checked + span { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+    .option input:focus-visible + span { outline: 3px solid var(--secondary); outline-offset: 3px; }
+    button {
+      font: inherit;
+      width: 100%;
+      padding: 16px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 24px;
+    }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    button:focus-visible { outline: 3px solid var(--secondary); outline-offset: 3px; }
+    .skip { display: block; width: 100%; margin-top: 12px; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; padding: 10px; cursor: pointer; }
+    @media (prefers-color-scheme: dark) {
+      .option span { border-color: #475569; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .option span { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <!-- Tom startsida. Innehåll läggs till senare. -->
+  <main id="onboarding" class="onboarding" hidden>
+    <div class="panel">
+      <div class="brand">DuoLearn</div>
+      <h1>How did you hear about us?</h1>
+      <p class="subtitle">Just one quick question before you get started.</p>
+      <form id="source-form">
+        <fieldset>
+          <legend>Where did you hear about DuoLearn?</legend>
+          <label class="option"><input type="radio" name="source" value="TikTok"><span>📱 TikTok</span></label>
+          <label class="option"><input type="radio" name="source" value="YouTube"><span>▶️ YouTube</span></label>
+          <label class="option"><input type="radio" name="source" value="Google"><span>🔎 Google</span></label>
+          <label class="option"><input type="radio" name="source" value="Friends or family"><span>💬 Friends or family</span></label>
+          <label class="option"><input type="radio" name="source" value="School"><span>🎓 School</span></label>
+          <label class="option"><input type="radio" name="source" value="Other"><span>✨ Somewhere else</span></label>
+        </fieldset>
+        <button id="continue" type="submit" disabled>Continue</button>
+      </form>
+      <button class="skip" type="button" id="skip">Skip for now</button>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const completedKey = "duolearn_onboarding_source_completed";
+      const sourceKey = "duolearn_onboarding_source";
+      const onboarding = document.getElementById("onboarding");
+      const form = document.getElementById("source-form");
+      const continueButton = document.getElementById("continue");
+      const skipButton = document.getElementById("skip");
+      let completed = false;
+      try { completed = localStorage.getItem(completedKey) === "true"; } catch (_) {}
+
+      if (!completed) onboarding.hidden = false;
+
+      form.addEventListener("change", () => {
+        continueButton.disabled = !form.querySelector('input[name="source"]:checked');
+      });
+
+      function finish(source) {
+        try {
+          if (source) localStorage.setItem(sourceKey, source);
+          localStorage.setItem(completedKey, "true");
+        } catch (_) {}
+        onboarding.hidden = true;
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const selected = form.querySelector('input[name="source"]:checked');
+        if (selected) finish(selected.value);
+      });
+      skipButton.addEventListener("click", () => finish(null));
+    })();
+  </script>
 </body>
 </html>
