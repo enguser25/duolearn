@@ -103,6 +103,9 @@
     .hero h2 { margin: 8px 0; font-size: 26px; }
     .hero p { margin-bottom: 0; }
     .lesson-card { background: var(--surface); padding: 22px; border: 1px solid #94A3B855; border-radius: 18px; }
+    .lesson-card.completed { border: 2px solid #16A34A; background: color-mix(in srgb, #22C55E 12%, var(--surface)); }
+    .lesson-card.completed #lesson-status { color: var(--text); font-weight: 700; }
+    .lesson-card.completed #start-lesson { background: #15803D; color: #FFFFFF; }
     .lesson-card h2 { margin: 8px 0; }
     .exercise { display: grid; gap: 12px; }
     .exercise button, .word-bank button { margin: 0; width: auto; }
@@ -174,7 +177,7 @@
       <h2>Every word is a step forward.</h2>
       <p>Learn at your own pace. Small steps, real progress.</p>
     </section>
-    <section class="lesson-card">
+    <section class="lesson-card" id="lesson1-card">
       <small>PRE-A1 · LESSON 1</small>
       <h2>Hallo! Your first German words</h2>
       <p>Learn to say hello, yes, no and thank you.</p>
@@ -262,6 +265,7 @@
         {type:"choice",q:"Vill du tacka nej?",opts:["Ja, bitte.","Nein, danke.","Hallo!"],a:"Nein, danke.",hint:"Nein = nej · danke = tack"},
         {type:"build",q:"Ja, tack!",tokens:["bitte","Ja"],a:"Ja bitte",hint:"Använd orden du redan har tränat på."}
       ];
+      function markCompleted(){document.getElementById("lesson1-card").classList.add("completed");document.getElementById("lesson-status").textContent="✓ Completed · Practice again anytime";document.getElementById("start-lesson").textContent="Practice again";}
       let i=0, mistakes=0;
       const norm=s=>s.trim().toLocaleLowerCase("de").replace(/[.!?]+$/,"").replace(/\s+/g," ");
       const speak=s=>{ if ("speechSynthesis" in window) { const u=new SpeechSynthesisUtterance(s);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u); } };
@@ -277,7 +281,7 @@
         if(i===qs.length){
           area.innerHTML="<h2>Lesson complete! 🎉</h2><p>10 of 10 exercises completed.</p><p>Attempts to improve: "+mistakes+"</p>";
           try{localStorage.setItem("duolearn_lesson1_done","true")}catch(_){}
-          document.getElementById("lesson-status").textContent="Completed · Practice again anytime";
+          markCompleted();
           area.append(button("Back to home",showHome));return;
         }
         const q=qs[i];area.innerHTML="<small>EXERCISE "+(i+1)+" / 10</small><div class='progress-track'><div style='width:"+i*10+"%'></div></div><h2></h2><div class='exercise'></div><p role='status'></p>";
@@ -292,7 +296,7 @@
         if(q.type==="build"){let selected=[];const target=document.createElement("div"), bank=document.createElement("div");target.className=bank.className="word-bank";target.style.minHeight="48px";function draw(){target.replaceChildren();bank.replaceChildren();selected.forEach(j=>target.append(button(q.tokens[j],()=>{selected=selected.filter(k=>k!==j);draw()})));q.tokens.forEach((w,j)=>{const b=button(w,()=>{selected.push(j);draw()});b.disabled=selected.includes(j);bank.append(b);});}body.append(target,bank,button("Kontrollera",()=>check(selected.map(j=>q.tokens[j]).join(" "))));draw();}
         if(q.type==="match"){const grid=document.createElement("div");grid.className="match-grid";const sv={Hello:"Hej",Yes:"Ja",No:"Nej","Thank you":"Tack",I:"Jag",am:"är",here:"här",tired:"trött","Please / You\u0027re welcome":"Varsågod / snälla"};let selected=-1,matched=new Set();const left=[],right=[];const order=[2,0,3,1];for(let j=0;j<4;j++){const l=button(q.pairs[j][0],()=>{selected=j;left.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===j)));},"answer-choice");left.push(l);const k=order[j];const r=button(sv[q.pairs[k][1]],()=>{if(selected<0)return;if(selected===k){matched.add(k);left[k].disabled=true;right[k].disabled=true;left[k].setAttribute("aria-pressed","false");selected=-1;feedback.textContent="Rätt ordpar!";if(matched.size===4)done();}else{mistakes++;feedback.textContent="Försök igen!";}},"answer-choice");right[k]=r;grid.append(l,r);}body.append(grid);}
       }
-      try{if(localStorage.getItem("duolearn_lesson1_done")==="true")document.getElementById("lesson-status").textContent="Completed · Practice again anytime"}catch(_){}
+      try{if(localStorage.getItem("duolearn_lesson1_done")==="true")markCompleted()}catch(_){}
     })();
   </script>
 </body>
