@@ -203,7 +203,16 @@
   </main>
   <main id="tab-page" class="home" hidden>
     <h1 class="home-brand">DuoLearn</h1>
-    <section class="lesson-card"><h2 id="tab-heading"></h2><p id="tab-description"></p></section>
+    <section class="lesson-card"><h2 id="tab-heading"></h2><p id="tab-description"></p><div id="settings-options" hidden><button id="open-policies" type="button" class="answer-choice">🛡️ Policyer och säkerhet →</button></div></section>
+  </main>
+  <main id="settings-policy" class="home" hidden>
+    <button id="back-settings" class="skip">← Tillbaka till inställningar</button>
+    <h1>Policyer och säkerhet</h1>
+    <section class="policy-card"><h2>🔒 Integritet</h2><p>Dina framsteg och välkomstinställningar sparas lokalt i webbläsaren. Om du rensar webbplatsens data försvinner de. GitHub och Google Fonts kan ta emot tekniska anslutningsuppgifter, exempelvis IP-adress.</p></section>
+    <section class="policy-card"><h2>🎓 Användarvillkor</h2><p>DuoLearn är ett utbildningsprojekt. Innehållet kan innehålla fel och ger inte en officiell språkkvalifikation. Använd tjänsten ansvarsfullt, undvik spam och respektera upphovsrätt.</p></section>
+    <section class="policy-card"><h2>🛡️ Säkerhet</h2><p>Du behöver inget konto eller lösenord i den nuvarande versionen. Lämna aldrig ut lösenord eller känsliga personuppgifter i övningarna.</p></section>
+    <section class="policy-card"><h2>🔄 Uppdateringar</h2><p>Funktioner och innehåll kan ändras. Viktiga policyändringar visas på nytt.</p></section>
+    <p class="subtitle">Preliminär policy · Version 1</p>
   </main>
   <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation" hidden>
     <div class="nav-inner">
@@ -349,9 +358,13 @@
   <script>
     (() => {
       const nav=document.getElementById("bottom-nav"), home=document.getElementById("home"), page=document.getElementById("tab-page");
-      const tabs={texts:["Texts","Reading practice is coming soon."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Vocabulary practice is coming soon."],settings:["Settings","Settings are coming soon."]};
+      const tabs={texts:["Texts","Reading practice is coming soon."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Vocabulary practice is coming soon."],settings:["Inställningar","Hantera dina inställningar och läs om integritet."]};
+      document.getElementById("open-policies").onclick=()=>{page.hidden=true;document.getElementById("settings-policy").hidden=false;window.scrollTo(0,0);};
+      document.getElementById("back-settings").onclick=()=>{document.getElementById("settings-policy").hidden=true;page.hidden=false;window.scrollTo(0,0);};
       nav.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
         const key=button.dataset.page;
+        document.getElementById("settings-policy").hidden=true;
+        document.getElementById("settings-options").hidden=key!=="settings";
         home.hidden=key!=="home";page.hidden=key==="home";
         if(key!=="home"){document.getElementById("tab-heading").textContent=tabs[key][0];document.getElementById("tab-description").textContent=tabs[key][1];}
         nav.querySelectorAll("button").forEach(b=>b.removeAttribute("aria-current"));
