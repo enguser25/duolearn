@@ -249,18 +249,18 @@
   <script>
     (() => {
       const home = document.getElementById("home"), lesson = document.getElementById("lesson"), area = document.getElementById("lesson-content");
-      const words = [["Hallo","Hello"],["Ja","Yes"],["Nein","No"],["Danke","Thank you"],["Bitte","Please / You're welcome"],["Ich","I"],["bin","am"],["hier","here"],["müde","tired"],["gut","good"],["Wie geht es dir?","How are you?"],["Mir geht es gut.","I'm doing well."],["Bis bald!","See you soon!"]];
+      const words = [["Hallo","Hello"],["Ja","Yes"],["Nein","No"],["Danke","Thank you"],["Bitte","Please / You're welcome"]];
       const qs = [
-        {type:"match",pairs:words.slice(0,4)},
-        {type:"write",q:"Skriv 'hej' på tyska.",a:"Hallo"},
-        {type:"choice",q:"Wie geht es dir?",opts:["Mir geht es gut.","Nein.","Bis bald!"],a:"Mir geht es gut."},
-        {type:"build",q:"Jag är här.",tokens:["hier","Ich","bin"],a:"Ich bin hier"},
-        {type:"write",q:"Skriv 'tack' på tyska.",a:"Danke"},
-        {type:"choice",q:"Danke!",opts:["Nein.","Bitte!","Bis bald!"],a:"Bitte!"},
-        {type:"build",q:"Jag är trött.",tokens:["müde","bin","Ich"],a:"Ich bin müde"},
-        {type:"match",pairs:words.slice(5,9)},
-        {type:"choice",q:"Bis bald!",opts:["Bis bald!","Nein.","Danke!"],a:"Bis bald!"},
-        {type:"build",q:"Jag mår bra.",tokens:["gut","Mir","es","geht"],a:"Mir geht es gut"}
+        {type:"match",pairs:words.slice(0,4),hint:"Hallo = hej · Ja = ja · Nein = nej · Danke = tack"},
+        {type:"write",q:"Skriv 'hej' på tyska.",a:"Hallo",hint:"Tips: börjar på H."},
+        {type:"choice",q:"Hallo!",opts:["Hallo!","Nein!","Danke!"],a:"Hallo!",hint:"Hallo betyder hej. Hur hälsar du tillbaka?"},
+        {type:"build",q:"Nej, tack.",tokens:["danke","Nein"],a:"Nein danke",hint:"Nein = nej · danke = tack"},
+        {type:"write",q:"Skriv 'tack' på tyska.",a:"Danke",hint:"Tips: börjar på D."},
+        {type:"choice",q:"Danke!",opts:["Nein!","Bitte!","Hallo!"],a:"Bitte!",hint:"Danke = tack. Bitte = varsågod."},
+        {type:"build",q:"Ja, tack.",tokens:["bitte","Ja"],a:"Ja bitte",hint:"Ja = ja · bitte = tack (vid ett erbjudande)"},
+        {type:"match",pairs:[words[4],words[3],words[2],words[0]],hint:"Bitte = varsågod / snälla"},
+        {type:"choice",q:"Vill du tacka nej?",opts:["Ja, bitte.","Nein, danke.","Hallo!"],a:"Nein, danke.",hint:"Nein = nej · danke = tack"},
+        {type:"build",q:"Jag är här.",tokens:["hier","Ich","bin"],a:"Ich bin hier",hint:"Ich = jag · bin = är · hier = här"}
       ];
       let i=0, mistakes=0;
       const norm=s=>s.trim().toLocaleLowerCase("de").replace(/[.!?]+$/,"").replace(/\s+/g," ");
@@ -283,13 +283,14 @@
         const q=qs[i];area.innerHTML="<small>EXERCISE "+(i+1)+" / 10</small><div class='progress-track'><div style='width:"+i*10+"%'></div></div><h2></h2><div class='exercise'></div><p role='status'></p>";
         area.querySelector("h2").textContent=q.type==="match"?"Matcha orden":q.type==="choice"?"Välj ett passande svar":q.q;
         const body=area.querySelector(".exercise"), feedback=area.querySelector("[role=status]");
+        if(q.hint){const tip=document.createElement("p");tip.className="subtitle";tip.style.margin="0 0 6px";tip.textContent=q.hint;body.append(tip);}
         let solved=false;
         function check(a){if(solved)return;if(norm(a)===norm(q.a)){done()}else{mistakes++;feedback.textContent="Försök igen. Rätt svar: "+q.a;feedback.style.color="var(--error)";}}
         function done(){if(solved)return;solved=true;body.querySelectorAll("button,input").forEach(el=>el.disabled=true);feedback.textContent="Rätt! Gut gemacht!";feedback.style.color="var(--success)";area.append(button("Continue",()=>{i++;render()}));}
         if(q.type==="write"){const input=document.createElement("input");input.placeholder="Skriv på tyska";input.setAttribute("aria-label","Ditt svar");body.append(input,button("Kontrollera",()=>check(input.value)));input.onkeydown=e=>{if(e.key==="Enter")check(input.value)};}
         if(q.type==="choice"){const prompt=document.createElement("p");prompt.textContent=q.q;body.append(prompt,button("🔊 Lyssna",()=>speak(q.q),"answer-choice"));q.opts.forEach(a=>body.append(button(a,()=>check(a),"answer-choice")));}
         if(q.type==="build"){let selected=[];const target=document.createElement("div"), bank=document.createElement("div");target.className=bank.className="word-bank";target.style.minHeight="48px";function draw(){target.replaceChildren();bank.replaceChildren();selected.forEach(j=>target.append(button(q.tokens[j],()=>{selected=selected.filter(k=>k!==j);draw()})));q.tokens.forEach((w,j)=>{const b=button(w,()=>{selected.push(j);draw()});b.disabled=selected.includes(j);bank.append(b);});}body.append(target,bank,button("Kontrollera",()=>check(selected.map(j=>q.tokens[j]).join(" "))));draw();}
-        if(q.type==="match"){const grid=document.createElement("div");grid.className="match-grid";const sv={Hello:"Hej",Yes:"Ja",No:"Nej","Thank you":"Tack",I:"Jag",am:"är",here:"här",tired:"trött"};let selected=-1,matched=new Set();const left=[],right=[];const order=[2,0,3,1];for(let j=0;j<4;j++){const l=button(q.pairs[j][0],()=>{selected=j;left.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===j)));},"answer-choice");left.push(l);const k=order[j];const r=button(sv[q.pairs[k][1]],()=>{if(selected<0)return;if(selected===k){matched.add(k);left[k].disabled=true;right[k].disabled=true;left[k].setAttribute("aria-pressed","false");selected=-1;feedback.textContent="Rätt ordpar!";if(matched.size===4)done();}else{mistakes++;feedback.textContent="Försök igen!";}},"answer-choice");right[k]=r;grid.append(l,r);}body.append(grid);}
+        if(q.type==="match"){const grid=document.createElement("div");grid.className="match-grid";const sv={Hello:"Hej",Yes:"Ja",No:"Nej","Thank you":"Tack",I:"Jag",am:"är",here:"här",tired:"trött","Please / You\u0027re welcome":"Varsågod / snälla"};let selected=-1,matched=new Set();const left=[],right=[];const order=[2,0,3,1];for(let j=0;j<4;j++){const l=button(q.pairs[j][0],()=>{selected=j;left.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===j)));},"answer-choice");left.push(l);const k=order[j];const r=button(sv[q.pairs[k][1]],()=>{if(selected<0)return;if(selected===k){matched.add(k);left[k].disabled=true;right[k].disabled=true;left[k].setAttribute("aria-pressed","false");selected=-1;feedback.textContent="Rätt ordpar!";if(matched.size===4)done();}else{mistakes++;feedback.textContent="Försök igen!";}},"answer-choice");right[k]=r;grid.append(l,r);}body.append(grid);}
       }
       try{if(localStorage.getItem("duolearn_lesson1_done")==="true")document.getElementById("lesson-status").textContent="Completed · Practice again anytime"}catch(_){}
     })();
