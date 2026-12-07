@@ -1,0 +1,154 @@
+(() => {
+      const completedKey = "duolearn_onboarding_source_completed";
+      const sourceKey = "duolearn_onboarding_source";
+      const onboarding = document.getElementById("onboarding");
+      const form = document.getElementById("source-form");
+      const continueButton = document.getElementById("continue");
+      const skipButton = document.getElementById("skip");
+      let completed = false;
+      try { completed = localStorage.getItem(completedKey) === "true"; } catch (_) {}
+
+      const policyVersion = "1";
+      const policyKey = "duolearn_policy_version";
+      const policy = document.getElementById("policy");
+      const agreement = document.getElementById("policy-agree");
+      const policyContinue = document.getElementById("policy-continue");
+      let accepted = false;
+      try { accepted = localStorage.getItem(policyKey) === policyVersion; } catch (_) {}
+      const home = document.getElementById("home");
+      function showPolicy() {
+        policy.hidden = accepted;
+        home.hidden = !accepted;
+        document.getElementById("bottom-nav").hidden = !accepted;
+        if (!accepted) document.getElementById("policy-title").focus();
+      }
+      if (!completed) onboarding.hidden = false;
+      else showPolicy();
+
+      agreement.addEventListener("change", () => {
+        policyContinue.disabled = !agreement.checked;
+      });
+      document.getElementById("policy-form").addEventListener("submit", event => {
+        event.preventDefault();
+        if (!agreement.checked) return;
+        try { localStorage.setItem(policyKey, policyVersion); } catch (_) {}
+        accepted = true;
+        policy.hidden = true;
+        home.hidden = false;
+        document.getElementById("bottom-nav").hidden = false;
+      });
+
+      form.addEventListener("change", () => {
+        continueButton.disabled = !form.querySelector('input[name="source"]:checked');
+      });
+
+      function finish(source) {
+        try {
+          if (source) localStorage.setItem(sourceKey, source);
+          localStorage.setItem(completedKey, "true");
+        } catch (_) {}
+        onboarding.hidden = true;
+        showPolicy();
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const selected = form.querySelector('input[name="source"]:checked');
+        if (selected) finish(selected.value);
+      });
+      skipButton.addEventListener("click", () => finish(null));
+    })();
+
+(() => {
+      const home = document.getElementById("home"), lesson = document.getElementById("lesson"), area = document.getElementById("lesson-content");
+      const words = [["Hallo","Hello"],["Ja","Yes"],["Nein","No"],["Danke","Thank you"],["Bitte","Please / You're welcome"]];
+      const lesson1 = [
+        {type:"match",pairs:words.slice(0,4),hint:"Hallo = hej · Ja = ja · Nein = nej · Danke = tack"},
+        {type:"write",q:"Skriv 'hej' på tyska.",a:"Hallo",hint:"Tips: börjar på H."},
+        {type:"choice",q:"Hallo!",opts:["Hallo!","Nein!","Danke!"],a:"Hallo!",hint:"Hallo betyder hej. Hur hälsar du tillbaka?"},
+        {type:"build",q:"Nej, tack.",tokens:["danke","Nein"],a:"Nein danke",hint:"Nein = nej · danke = tack"},
+        {type:"write",q:"Skriv 'tack' på tyska.",a:"Danke",hint:"Tips: börjar på D."},
+        {type:"choice",q:"Danke!",opts:["Nein!","Bitte!","Hallo!"],a:"Bitte!",hint:"Danke = tack. Bitte = varsågod."},
+        {type:"build",q:"Ja, tack.",tokens:["bitte","Ja"],a:"Ja bitte",hint:"Ja = ja · bitte = tack (vid ett erbjudande)"},
+        {type:"match",pairs:[words[4],words[3],words[2],words[0]],hint:"Bitte = varsågod / snälla"},
+        {type:"choice",q:"Vill du tacka nej?",opts:["Ja, bitte.","Nein, danke.","Hallo!"],a:"Nein, danke.",hint:"Nein = nej · danke = tack"},
+        {type:"build",q:"Ja, tack!",tokens:["bitte","Ja"],a:"Ja bitte",hint:"Använd orden du redan har tränat på."}
+      ];
+      const lesson2 = [
+        {type:"match",pairs:[["Tschüss","Hej då"],["Hallo","Hej"],["Danke","Tack"],["Nein","Nej"]],hint:"Nytt ord: Tschüss = hej då"},
+        {type:"choice",q:"Tschüss!",opts:["Tschüss!","Danke!","Nein!"],a:"Tschüss!",hint:"Någon säger hej då. Svara med samma hälsning."},
+        {type:"write",q:"Skriv 'hej då' på tyska.",a:"Tschüss",hint:"Tips: Tsch… (du kan också skriva Tschuess)."},
+        {type:"build",q:"God morgon.",tokens:["Morgen","Guten"],a:"Guten Morgen",hint:"Ny fras: Guten Morgen = god morgon"},
+        {type:"match",pairs:[["Guten","God (i en hälsning)"],["Morgen","Morgon"],["Tschüss","Hej då"],["Bitte","Varsågod / snälla"]],hint:"Guten Morgen betyder god morgon. Morgen betyder morgon."},
+        {type:"choice",q:"Guten Morgen!",opts:["Nein!","Guten Morgen!","Danke!"],a:"Guten Morgen!",hint:"Någon hälsar på morgonen. Hälsa tillbaka."},
+        {type:"write",q:"Skriv 'morgon' på tyska.",a:"Morgen",hint:"Tips: börjar på M."},
+        {type:"build",q:"Nej, tack.",tokens:["danke","Nein"],a:"Nein danke",hint:"Repetition från lektion 1."},
+        {type:"choice",q:"Danke!",opts:["Hallo!","Bitte!","Nein!"],a:"Bitte!",hint:"Någon tackar dig. Svara varsågod."},
+        {type:"build",q:"God morgon!",tokens:["Morgen","Guten"],a:"Guten Morgen",hint:"Bygg hälsningen du nyss lärde dig."}
+      ];
+      let currentLesson=1, qs=lesson1;
+      function markCompleted(n){document.getElementById("lesson"+n+"-card").classList.add("completed");document.getElementById(n===1?"lesson-status":"lesson2-status").textContent="✓ Completed · Practice again anytime";document.getElementById(n===1?"start-lesson":"start-lesson2").textContent="Practice again";}
+      let i=0, mistakes=0;
+      const norm=s=>s.trim().toLocaleLowerCase("de").replace(/[.!?]+$/,"").replace(/\s+/g," ");
+      const speak=s=>{ if ("speechSynthesis" in window) { const u=new SpeechSynthesisUtterance(s);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u); } };
+      function button(label,fn,cls=""){const b=document.createElement("button");b.textContent=label;b.className=cls;b.onclick=fn;return b;}
+      function showHome(){lesson.hidden=true;home.hidden=false;document.getElementById("bottom-nav").hidden=false;}
+      document.getElementById("exit-lesson").onclick=showHome;
+      function startLesson(n){
+        currentLesson=n;qs=n===1?lesson1:lesson2;
+        home.hidden=true;lesson.hidden=false;document.getElementById("bottom-nav").hidden=true;i=0;mistakes=0;
+        render();
+      }
+      document.getElementById("start-lesson").onclick=()=>startLesson(1);
+      document.getElementById("start-lesson2").onclick=()=>startLesson(2);
+      function render(){
+        window.scrollTo(0,0);
+        if(i===qs.length){
+          area.innerHTML="<h2>Lesson complete! 🎉</h2><p>10 of 10 exercises completed.</p><p>Attempts to improve: "+mistakes+"</p>";
+          try{localStorage.setItem("duolearn_lesson"+currentLesson+"_done","true")}catch(_){}
+          markCompleted(currentLesson);
+          area.append(button("Back to home",showHome));return;
+        }
+        const q=qs[i];area.innerHTML="<small>EXERCISE "+(i+1)+" / 10</small><div class='progress-track'><div style='width:"+i*10+"%'></div></div><h2></h2><div class='exercise'></div><p role='status'></p>";
+        area.querySelector("h2").textContent=q.type==="match"?"Matcha orden":q.type==="choice"?"Välj ett passande svar":q.q;
+        const body=area.querySelector(".exercise"), feedback=area.querySelector("[role=status]");
+        if(q.hint){const tip=document.createElement("p");tip.className="subtitle";tip.style.margin="0 0 6px";tip.textContent=q.hint;body.append(tip);}
+        let solved=false;
+        function check(a){if(solved)return;if(norm(a).replace(/ü/g,"ue")===norm(q.a).replace(/ü/g,"ue")){done()}else{mistakes++;feedback.textContent="Försök igen. Rätt svar: "+q.a;feedback.style.color="var(--error)";}}
+        function done(){if(solved)return;solved=true;body.querySelectorAll("button,input").forEach(el=>el.disabled=true);feedback.textContent="Rätt! Gut gemacht!";feedback.style.color="var(--success)";area.append(button("Continue",()=>{i++;render()}));}
+        if(q.type==="write"){const input=document.createElement("input");input.placeholder="Skriv på tyska";input.setAttribute("aria-label","Ditt svar");body.append(input,button("Kontrollera",()=>check(input.value)));input.onkeydown=e=>{if(e.key==="Enter")check(input.value)};}
+        if(q.type==="choice"){const prompt=document.createElement("p");prompt.textContent=q.q;body.append(prompt,button("🔊 Lyssna",()=>speak(q.q),"answer-choice"));q.opts.forEach(a=>body.append(button(a,()=>check(a),"answer-choice")));}
+        if(q.type==="build"){let selected=[];const target=document.createElement("div"), bank=document.createElement("div");target.className=bank.className="word-bank";target.style.minHeight="48px";function draw(){target.replaceChildren();bank.replaceChildren();selected.forEach(j=>target.append(button(q.tokens[j],()=>{selected=selected.filter(k=>k!==j);draw()})));q.tokens.forEach((w,j)=>{const b=button(w,()=>{selected.push(j);draw()});b.disabled=selected.includes(j);bank.append(b);});}body.append(target,bank,button("Kontrollera",()=>check(selected.map(j=>q.tokens[j]).join(" "))));draw();}
+        if(q.type==="match"){const grid=document.createElement("div");grid.className="match-grid";const sv={Hello:"Hej",Yes:"Ja",No:"Nej","Thank you":"Tack",I:"Jag",am:"är",here:"här",tired:"trött","Please / You\u0027re welcome":"Varsågod / snälla"};let selected=-1,matched=new Set();const left=[],right=[];const order=[2,0,3,1];for(let j=0;j<4;j++){const l=button(q.pairs[j][0],()=>{selected=j;left.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===j)));},"answer-choice");left.push(l);const k=order[j];const r=button(sv[q.pairs[k][1]]||q.pairs[k][1],()=>{if(selected<0)return;if(selected===k){matched.add(k);left[k].disabled=true;right[k].disabled=true;left[k].setAttribute("aria-pressed","false");selected=-1;feedback.textContent="Rätt ordpar!";if(matched.size===4)done();}else{mistakes++;feedback.textContent="Försök igen!";}},"answer-choice");right[k]=r;grid.append(l,r);}body.append(grid);}
+      }
+      try{for(const n of [1,2])if(localStorage.getItem("duolearn_lesson"+n+"_done")==="true")markCompleted(n)}catch(_){}
+    })();
+
+(() => {
+      const nav=document.getElementById("bottom-nav"), home=document.getElementById("home"), page=document.getElementById("tab-page");
+      const tabs={texts:["Texts","Reading practice is coming soon."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Träna de åtta orden från lektion 1 och 2. Försök minnas betydelsen innan du vänder kortet."],settings:["Inställningar","Hantera dina inställningar och läs om integritet."]};
+      const cards=[["Hallo","Hej"],["Ja","Ja"],["Nein","Nej"],["Danke","Tack"],["Bitte","Snälla / varsågod"],["Tschüss","Hej då"],["Guten","God (i Guten Morgen)"],["Morgen","Morgon"]];
+      let cardIndex=0, flipped=false;
+      function drawCard(){
+        document.getElementById("flash-count").textContent=(cardIndex+1)+" / "+cards.length;
+        document.getElementById("flash-word").textContent=cards[cardIndex][flipped?1:0];
+        document.getElementById("flash-label").textContent=flipped?"Svenska · Tryck för att vända":"Tyska · Tryck för att visa betydelsen";
+      }
+      document.getElementById("flash-face").onclick=()=>{flipped=!flipped;drawCard();};
+      document.getElementById("flash-prev").onclick=()=>{cardIndex=(cardIndex+cards.length-1)%cards.length;flipped=false;drawCard();};
+      document.getElementById("flash-next").onclick=()=>{cardIndex=(cardIndex+1)%cards.length;flipped=false;drawCard();};
+      document.getElementById("flash-audio").onclick=()=>{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(cards[cardIndex][0]);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}};
+      drawCard();
+      document.getElementById("open-policies").onclick=()=>{page.hidden=true;document.getElementById("settings-policy").hidden=false;window.scrollTo(0,0);};
+      document.getElementById("back-settings").onclick=()=>{document.getElementById("settings-policy").hidden=true;page.hidden=false;window.scrollTo(0,0);};
+      nav.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
+        const key=button.dataset.page;
+        document.getElementById("settings-policy").hidden=true;
+        document.getElementById("settings-options").hidden=key!=="settings";
+        document.getElementById("flashcards-panel").hidden=key!=="flashcards";
+        home.hidden=key!=="home";page.hidden=key==="home";
+        if(key!=="home"){document.getElementById("tab-heading").textContent=tabs[key][0];document.getElementById("tab-description").textContent=tabs[key][1];}
+        nav.querySelectorAll("button").forEach(b=>b.removeAttribute("aria-current"));
+        button.setAttribute("aria-current","page");window.scrollTo(0,0);
+      }));
+    })();
