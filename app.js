@@ -1,4 +1,4 @@
-// Play pre-generated German audio from our own site, with a browser fallback.
+// Play only pre-generated Piper German audio from our own site.
 const playGerman = (() => {
   let activeAudio = null;
   let request = 0;
@@ -6,24 +6,11 @@ const playGerman = (() => {
     .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const available = new Set(["hallo","ja","nein","danke","bitte","tschuess","guten","morgen","ich","du","bin","bist","hier","da","muede","gut","sehr","guten-morgen","du-bist","ich-bin","ich-bin-hier","du-bist-da","sehr-gut","hungrig","durstig","krank","ich-bin-hungrig","du-bist-durstig","ich-bin-krank","ich-bin-durstig","du-bist-hungrig","du-bist-krank","nein-danke","ja-bitte","ich-bin-muede","du-bist-muede"]);
-  function fallback(text) {
-    if (!("speechSynthesis" in window)) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "de-DE";
-    utterance.rate = 0.9;
-    const voices = speechSynthesis.getVoices().filter(v => /^de(?:-|_)/i.test(v.lang));
-    const voice = voices.find(v => /natural|premium|enhanced|neural/i.test(v.name)) ||
-      voices.find(v => v.localService && /de[-_]DE/i.test(v.lang)) ||
-      voices.find(v => /de[-_]DE/i.test(v.lang)) || voices[0];
-    if (voice) utterance.voice = voice;
-    speechSynthesis.speak(utterance);
-  }
   return text => {
     const id = ++request;
     if (activeAudio) { activeAudio.pause(); activeAudio = null; }
-    if ("speechSynthesis" in window) speechSynthesis.cancel();
     const key = slug(text);
-    if (!available.has(key)) { fallback(text); return; }
+    if (!available.has(key)) { console.warn("Piper audio not available:", key); return; }
     const audio = new Audio("./audio/" + (key === "bitte" ? "bitte-v2" : key) + ".mp3");
     activeAudio = audio;
     let failed = false;
@@ -32,7 +19,7 @@ const playGerman = (() => {
       failed = true;
       audio.pause();
       activeAudio = null;
-      fallback(text);
+      console.warn("Piper audio could not play:", key);
     };
     audio.addEventListener("error", onFailure, {once:true});
     audio.play().catch(onFailure);
