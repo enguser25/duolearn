@@ -86,8 +86,130 @@
         {type:"choice",q:"Danke!",opts:["Hallo!","Bitte!","Nein!"],a:"Bitte!",hint:"Någon tackar dig. Svara varsågod."},
         {type:"build",q:"God morgon!",tokens:["Morgen","Guten"],a:"Guten Morgen",hint:"Bygg hälsningen du nyss lärde dig."}
       ];
+      const lesson3 = [
+  {
+    "type": "match",
+    "pairs": [
+      [
+        "Ich",
+        "Jag"
+      ],
+      [
+        "Du",
+        "Du"
+      ],
+      [
+        "Bin",
+        "Är (jag)"
+      ],
+      [
+        "Bist",
+        "Är (du)"
+      ]
+    ],
+    "hint": "Ich = jag · Du = du · Ich bin = jag är · Du bist = du är"
+  },
+  {
+    "type": "choice",
+    "q": "Ich",
+    "opts": [
+      "Jag",
+      "Du",
+      "Nej"
+    ],
+    "a": "Jag",
+    "hint": "Lyssna och välj rätt betydelse."
+  },
+  {
+    "type": "write",
+    "q": "Skriv 'jag' på tyska.",
+    "a": "Ich",
+    "hint": "Tips: börjar på I."
+  },
+  {
+    "type": "build",
+    "q": "Jag är.",
+    "tokens": [
+      "bin",
+      "Ich"
+    ],
+    "a": "Ich bin",
+    "hint": "Ich = jag · bin = är"
+  },
+  {
+    "type": "choice",
+    "q": "Du bist",
+    "opts": [
+      "Jag är",
+      "Du är",
+      "God morgon"
+    ],
+    "a": "Du är",
+    "hint": "Du = du · bist = är"
+  },
+  {
+    "type": "write",
+    "q": "Skriv 'du' på tyska.",
+    "a": "Du",
+    "hint": "Samma stavning som på svenska."
+  },
+  {
+    "type": "build",
+    "q": "Du är.",
+    "tokens": [
+      "bist",
+      "Du"
+    ],
+    "a": "Du bist",
+    "hint": "Du + bist"
+  },
+  {
+    "type": "match",
+    "pairs": [
+      [
+        "Ich bin",
+        "Jag är"
+      ],
+      [
+        "Du bist",
+        "Du är"
+      ],
+      [
+        "Hallo",
+        "Hej"
+      ],
+      [
+        "Danke",
+        "Tack"
+      ]
+    ],
+    "hint": "Repetera gamla och nya ord."
+  },
+  {
+    "type": "choice",
+    "q": "Ich bin",
+    "opts": [
+      "Du är",
+      "Jag är",
+      "Hej då"
+    ],
+    "a": "Jag är",
+    "hint": "Vad betyder frasen?"
+  },
+  {
+    "type": "build",
+    "q": "Jag är.",
+    "tokens": [
+      "bist",
+      "bin",
+      "Ich"
+    ],
+    "a": "Ich bin",
+    "hint": "Välj rätt form av verbet."
+  }
+];
       let currentLesson=1, qs=lesson1;
-      function markCompleted(n){document.getElementById("lesson"+n+"-card").classList.add("completed");document.getElementById(n===1?"lesson-status":"lesson2-status").textContent="✓ Completed · Practice again anytime";document.getElementById(n===1?"start-lesson":"start-lesson2").textContent="Practice again";}
+      function markCompleted(n){document.getElementById("lesson"+n+"-card").classList.add("completed");document.getElementById(n===1?"lesson-status":"lesson"+n+"-status").textContent="✓ Completed · Practice again anytime";document.getElementById(n===1?"start-lesson":"start-lesson"+n).textContent="Practice again";}
       let i=0, mistakes=0;
       const norm=s=>s.trim().toLocaleLowerCase("de").replace(/[.!?]+$/,"").replace(/\s+/g," ");
       const speak=s=>{ if ("speechSynthesis" in window) { const u=new SpeechSynthesisUtterance(s);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u); } };
@@ -95,12 +217,13 @@
       function showHome(){lesson.hidden=true;home.hidden=false;document.getElementById("bottom-nav").hidden=false;}
       document.getElementById("exit-lesson").onclick=showHome;
       function startLesson(n){
-        currentLesson=n;qs=n===1?lesson1:lesson2;
+        currentLesson=n;qs=[lesson1,lesson2,lesson3][n-1];
         home.hidden=true;lesson.hidden=false;document.getElementById("bottom-nav").hidden=true;i=0;mistakes=0;
         render();
       }
       document.getElementById("start-lesson").onclick=()=>startLesson(1);
       document.getElementById("start-lesson2").onclick=()=>startLesson(2);
+      document.getElementById("start-lesson3").onclick=()=>startLesson(3);
       function render(){
         window.scrollTo(0,0);
         if(i===qs.length){
@@ -121,7 +244,7 @@
         if(q.type==="build"){let selected=[];const target=document.createElement("div"), bank=document.createElement("div");target.className=bank.className="word-bank";target.style.minHeight="48px";function draw(){target.replaceChildren();bank.replaceChildren();selected.forEach(j=>target.append(button(q.tokens[j],()=>{selected=selected.filter(k=>k!==j);draw()})));q.tokens.forEach((w,j)=>{const b=button(w,()=>{selected.push(j);draw()});b.disabled=selected.includes(j);bank.append(b);});}body.append(target,bank,button("Kontrollera",()=>check(selected.map(j=>q.tokens[j]).join(" "))));draw();}
         if(q.type==="match"){const grid=document.createElement("div");grid.className="match-grid";const sv={Hello:"Hej",Yes:"Ja",No:"Nej","Thank you":"Tack",I:"Jag",am:"är",here:"här",tired:"trött","Please / You\u0027re welcome":"Varsågod / snälla"};let selected=-1,matched=new Set();const left=[],right=[];const order=[2,0,3,1];for(let j=0;j<4;j++){const l=button(q.pairs[j][0],()=>{selected=j;left.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===j)));},"answer-choice");left.push(l);const k=order[j];const r=button(sv[q.pairs[k][1]]||q.pairs[k][1],()=>{if(selected<0)return;if(selected===k){matched.add(k);left[k].disabled=true;right[k].disabled=true;left[k].setAttribute("aria-pressed","false");selected=-1;feedback.textContent="Rätt ordpar!";if(matched.size===4)done();}else{mistakes++;feedback.textContent="Försök igen!";}},"answer-choice");right[k]=r;grid.append(l,r);}body.append(grid);}
       }
-      try{for(const n of [1,2])if(localStorage.getItem("duolearn_lesson"+n+"_done")==="true")markCompleted(n)}catch(_){}
+      try{for(const n of [1,2,3])if(localStorage.getItem("duolearn_lesson"+n+"_done")==="true")markCompleted(n)}catch(_){}
     })();
 
 (() => {
