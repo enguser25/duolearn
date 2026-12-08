@@ -1,3 +1,44 @@
+// Play pre-generated German audio from our own site, with a browser fallback.
+const playGerman = (() => {
+  let activeAudio = null;
+  let request = 0;
+  const slug = text => text.trim().toLocaleLowerCase("de")
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const available = new Set(["hallo","ja","nein","danke","bitte","tschuess","guten","morgen","ich","du","bin","bist","hier","da","muede","gut","sehr","guten-morgen","du-bist","ich-bin","ich-bin-hier","du-bist-da","sehr-gut"]);
+  function fallback(text) {
+    if (!("speechSynthesis" in window)) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "de-DE";
+    utterance.rate = 0.9;
+    const voices = speechSynthesis.getVoices().filter(v => /^de(?:-|_)/i.test(v.lang));
+    const voice = voices.find(v => /natural|premium|enhanced|neural/i.test(v.name)) ||
+      voices.find(v => v.localService && /de[-_]DE/i.test(v.lang)) ||
+      voices.find(v => /de[-_]DE/i.test(v.lang)) || voices[0];
+    if (voice) utterance.voice = voice;
+    speechSynthesis.speak(utterance);
+  }
+  return text => {
+    const id = ++request;
+    if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    const key = slug(text);
+    if (!available.has(key)) { fallback(text); return; }
+    const audio = new Audio("./audio/" + key + ".mp3");
+    activeAudio = audio;
+    let failed = false;
+    const onFailure = () => {
+      if (failed || id !== request) return;
+      failed = true;
+      audio.pause();
+      activeAudio = null;
+      fallback(text);
+    };
+    audio.addEventListener("error", onFailure, {once:true});
+    audio.play().catch(onFailure);
+  };
+})();
+
 (() => {
       const completedKey = "duolearn_onboarding_source_completed";
       const sourceKey = "duolearn_onboarding_source";
@@ -354,7 +395,7 @@
       let i=0, mistakes=0;
       function distance(a,b){let row=Array.from({length:b.length+1},(_,k)=>k);for(let x=1;x<=a.length;x++){let next=[x];for(let y=1;y<=b.length;y++)next[y]=Math.min(next[y-1]+1,row[y]+1,row[y-1]+(a[x-1]===b[y-1]?0:1));row=next;}return row[b.length];}
       const norm=s=>s.trim().toLocaleLowerCase("de").replace(/[.!?]+$/,"").replace(/\s+/g," ");
-      const speak=s=>{ if ("speechSynthesis" in window) { const u=new SpeechSynthesisUtterance(s);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u); } };
+      const speak=playGerman;
       function button(label,fn,cls=""){const b=document.createElement("button");b.textContent=label;b.className=cls;b.onclick=fn;return b;}
       function showHome(){lesson.hidden=true;home.hidden=false;document.getElementById("bottom-nav").hidden=false;}
       document.getElementById("exit-lesson").onclick=showHome;
@@ -402,7 +443,7 @@
         }
         function done(){if(solved)return;solved=true;body.querySelectorAll("button,input").forEach(el=>el.disabled=true);feedback.textContent="Rätt! Gut gemacht!";feedback.style.color="var(--success)";area.append(button("Continue",()=>{i++;render()}));}
         if(q.type==="write"){const input=document.createElement("input");input.placeholder="Skriv på tyska";input.setAttribute("aria-label","Ditt svar");body.append(input,button("Kontrollera",()=>check(input.value)));input.onkeydown=e=>{if(e.key==="Enter")check(input.value)};}
-        if(q.type==="choice"){const prompt=document.createElement("p");prompt.textContent=q.q;body.append(prompt,button("🔊 Lyssna",()=>speak(q.q),"answer-choice"));q.opts.forEach(a=>body.append(button(a,()=>check(a),"answer-choice")));}
+        if(q.type==="choice"){const prompt=document.createElement("p");prompt.textContent=q.q;body.append(prompt);if(q.q!=="Vill du tacka nej?")body.append(button("🔊 Lyssna",()=>speak(q.q),"answer-choice"));q.opts.forEach(a=>body.append(button(a,()=>check(a),"answer-choice")));}
         if(q.type==="build"){
           const pool=["Hallo","Nein","Danke","Bitte","Ja","Morgen","Ich","Du","bin","bist","hier","da","müde","gut"];
           const tokens=q.tokens.slice();
@@ -464,7 +505,7 @@
       document.getElementById("flash-face").onclick=()=>{flipped=!flipped;drawCard();};
       document.getElementById("flash-prev").onclick=()=>{cardIndex=(cardIndex+cards.length-1)%cards.length;flipped=false;drawCard();};
       document.getElementById("flash-next").onclick=()=>{cardIndex=(cardIndex+1)%cards.length;flipped=false;drawCard();};
-      document.getElementById("flash-audio").onclick=()=>{if("speechSynthesis" in window){const u=new SpeechSynthesisUtterance(cards[cardIndex][0]);u.lang="de-DE";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}};
+      document.getElementById("flash-audio").onclick=()=>playGerman(cards[cardIndex][0]);
       drawCard();
       document.getElementById("open-policies").onclick=()=>{page.hidden=true;document.getElementById("settings-policy").hidden=false;window.scrollTo(0,0);};
       document.getElementById("back-settings").onclick=()=>{document.getElementById("settings-policy").hidden=true;page.hidden=false;window.scrollTo(0,0);};
