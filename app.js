@@ -497,9 +497,131 @@ const playGerman = (() => {
     "hint": "Använd Du bist och ordet för sjuk."
   }
 ];
+      const lesson6 = [
+  {
+    "type": "match",
+    "pairs": [
+      [
+        "Wie geht's?",
+        "Hur mår du?"
+      ],
+      [
+        "Gut",
+        "Bra"
+      ],
+      [
+        "Nicht gut",
+        "Inte bra"
+      ],
+      [
+        "Und dir?",
+        "Och du?"
+      ]
+    ],
+    "hint": "Wie geht's? = Hur mår du? · Und dir? = Och du?"
+  },
+  {
+    "type": "choice",
+    "q": "Wie geht's?",
+    "opts": [
+      "Hur mår du?",
+      "Hej då",
+      "God morgon"
+    ],
+    "a": "Hur mår du?",
+    "hint": "En vanlig fråga när man hälsar."
+  },
+  {
+    "type": "write",
+    "q": "Skriv 'inte' på tyska.",
+    "a": "nicht",
+    "hint": "nicht = inte"
+  },
+  {
+    "type": "build",
+    "q": "Inte bra.",
+    "tokens": [
+      "gut",
+      "Nicht"
+    ],
+    "a": "Nicht gut",
+    "hint": "nicht = inte"
+  },
+  {
+    "type": "choice",
+    "q": "Und dir?",
+    "opts": [
+      "Och du?",
+      "Jag är här",
+      "Tack"
+    ],
+    "a": "Och du?",
+    "hint": "und = och"
+  },
+  {
+    "type": "write",
+    "q": "Skriv 'och' på tyska.",
+    "a": "und",
+    "hint": "Tre bokstäver."
+  },
+  {
+    "type": "build",
+    "q": "Och du?",
+    "tokens": [
+      "dir",
+      "Und"
+    ],
+    "a": "Und dir",
+    "hint": "Und + dir"
+  },
+  {
+    "type": "match",
+    "pairs": [
+      [
+        "nicht",
+        "inte"
+      ],
+      [
+        "und",
+        "och"
+      ],
+      [
+        "Sehr gut",
+        "Mycket bra"
+      ],
+      [
+        "Danke",
+        "Tack"
+      ]
+    ],
+    "hint": "Repetera gamla och nya ord."
+  },
+  {
+    "type": "choice",
+    "q": "Nicht gut.",
+    "opts": [
+      "Inte bra",
+      "Mycket bra",
+      "Jag är här"
+    ],
+    "a": "Inte bra",
+    "hint": "nicht = inte"
+  },
+  {
+    "type": "build",
+    "q": "Hur mår du?",
+    "tokens": [
+      "geht's",
+      "Wie"
+    ],
+    "a": "Wie geht's",
+    "hint": "Wie + geht's"
+  }
+];
       let currentLesson=1, qs=lesson1;
       const lessons=[lesson1,lesson2,lesson3,lesson4];
       if(document.getElementById("start-lesson5"))lessons.push(lesson5);
+      if(document.getElementById("start-lesson6"))lessons.push(lesson6);
       const completedLessons=new Set();
       for(let n=1;n<=lessons.length;n++){
         try{if(localStorage.getItem("duolearn_lesson"+n+"_done")==="true")completedLessons.add(n);}catch(_){}
@@ -535,6 +657,7 @@ const playGerman = (() => {
       document.getElementById("start-lesson3").onclick=()=>startLesson(3);
       document.getElementById("start-lesson4").onclick=()=>startLesson(4);
       if(document.getElementById("start-lesson5"))document.getElementById("start-lesson5").onclick=()=>startLesson(5);
+      if(document.getElementById("start-lesson6"))document.getElementById("start-lesson6").onclick=()=>startLesson(6);
       function render(){
         window.scrollTo(0,0);
         if(i===qs.length){
@@ -581,6 +704,7 @@ const playGerman = (() => {
           const pool=["Hallo","Nein","Danke","Bitte","Ja","Morgen","Ich","Du","bin","bist","hier","da","müde","gut"];
           const tokens=q.tokens.slice();
           if(currentLesson>=5)pool.push("hungrig","durstig","krank");
+          if(currentLesson>=6)pool.push("nicht","und","dir","Wie","geht's");
           const extras=pool.filter(w=>!tokens.some(t=>norm(t)===norm(w)));
           for(let k=0;k<2;k++){const pos=Math.floor(Math.random()*extras.length);tokens.push(extras.splice(pos,1)[0]);}
           for(let k=tokens.length-1;k>0;k--){const pos=Math.floor(Math.random()*(k+1));[tokens[k],tokens[pos]]=[tokens[pos],tokens[k]];}
@@ -626,7 +750,7 @@ const playGerman = (() => {
 (() => {
       const nav=document.getElementById("bottom-nav"), home=document.getElementById("home"), page=document.getElementById("tab-page");
       const tabs={texts:["Texts","Reading practice is coming soon."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Välj en sektion och försök minnas betydelsen innan du vänder kortet."],settings:["Inställningar","Hantera dina inställningar och läs om integritet."]};
-      const flashSections=[{title:"Sektion 1",cards:[["Hallo","Hej"],["Ja","Ja"],["Nein","Nej"],["Danke","Tack"],["Bitte","Snälla / varsågod"],["Tschüss","Hej då"],["Guten","God (i Guten Morgen)"],["Morgen","Morgon"],["ich","Jag"],["du","Du"],["bin","Är (jag)"],["bist","Är (du)"],["hier","Här"],["da","Där"],["müde","Trött"],["gut","Bra"],["sehr","Mycket"],["hungrig","Hungrig"],["durstig","Törstig"],["krank","Sjuk"]]}];
+      const flashSections=[{title:"Sektion 1",cards:[["Hallo","Hej"],["Ja","Ja"],["Nein","Nej"],["Danke","Tack"],["Bitte","Snälla / varsågod"],["Tschüss","Hej då"],["Guten","God (i Guten Morgen)"],["Morgen","Morgon"],["ich","Jag"],["du","Du"],["bin","Är (jag)"],["bist","Är (du)"],["hier","Här"],["da","Där"],["müde","Trött"],["gut","Bra"],["sehr","Mycket"],["hungrig","Hungrig"],["durstig","Törstig"],["krank","Sjuk"],["Wie geht's?","Hur mår du?"],["nicht","Inte"],["und","Och"],["Und dir?","Och du?"],["Nicht gut","Inte bra"]]}];
       let cards=flashSections[0].cards;
       const sectionPicker=document.getElementById("flash-section");
       flashSections.forEach((section,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=section.title+" · "+section.cards.length+" ord";sectionPicker.append(option);});
