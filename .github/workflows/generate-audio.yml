@@ -1,0 +1,57 @@
+name: Generate German audio
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/generate-audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: duolearn-audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install Piper in temporary environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/piper"
+          "$RUNNER_TEMP/piper/bin/pip" install 'piper-tts==1.4.0'
+      - name: Download German CC0 voice
+        run: |
+          base='https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/resolve/main/onnx/de_DE-thorsten_cc0-medium.onnx'
+          curl --fail --location --retry 3 "$base" -o "$RUNNER_TEMP/voice.onnx"
+          curl --fail --location --retry 3 "$base.json" -o "$RUNNER_TEMP/voice.onnx.json"
+      - name: Generate the lesson and flashcard MP3s
+        run: |
+          "$RUNNER_TEMP/piper/bin/python" - <<'PY'
+          import os, re, subprocess, wave
+          from pathlib import Path
+          from piper import PiperVoice
+          voice = PiperVoice.load(str(Path(os.environ["RUNNER_TEMP"]) / "voice.onnx"))
+          words = ["Hallo!","Ja","Nein","Danke!","Bitte","Tschüss!","Guten","Morgen","Ich","Du","bin","bist","hier","da","müde","gut","sehr","Guten Morgen!","Du bist","Ich bin","Ich bin hier.","Du bist da.","Sehr gut!"]
+          out = Path("audio")
+          out.mkdir(exist_ok=True)
+          for word in words:
+              slug = re.sub(r"[^a-z0-9]+", "-", word.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")).strip("-")
+              target = out / (slug + ".mp3")
+              if target.exists() and target.stat().st_size > 1000:
+                  continue
+              wav = Path(os.environ["RUNNER_TEMP"]) / "clip.wav"
+              with wave.open(str(wav), "wb") as file:
+                  voice.synthesize_wav(word, file)
+              subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-codec:a", "libmp3lame", "-q:a", "4", str(target)], check=True)
+              assert target.stat().st_size > 1000, f"Empty audio: {word}"
+          (out / "README.md").write_text("German speech generated with Piper (OHF-Voice/piper1-gpl) and the Thorsten-Voice Piper-Thorsten-CC0 model (CC0 1.0). Voice: Thorsten Müller. See https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0 for model details.\n", encoding="utf-8")
+          PY
+      - name: Save generated audio
+        run: |
+          git add audio/
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Generate German lesson audio"
+          git push origin HEAD:main
