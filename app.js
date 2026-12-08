@@ -764,6 +764,9 @@ const playGerman = (() => {
 (() => {
       const nav=document.getElementById("bottom-nav"), home=document.getElementById("home"), page=document.getElementById("tab-page");
       const tabs={texts:["Texts","Läs korta dialoger med ord du redan har tränat på."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Välj en sektion och försök minnas betydelsen innan du vänder kortet."],settings:["Inställningar","Hantera dina inställningar och läs om integritet."]};
+      const showDialog=open=>{document.getElementById("texts-list").hidden=open;document.getElementById("dialog-detail").hidden=!open;};
+      document.getElementById("open-dialog").onclick=()=>showDialog(true);
+      document.getElementById("close-dialog").onclick=()=>showDialog(false);
       const dialogLines=["Hallo!","Hallo!","Wie geht's?","Gut, danke!","Und dir?","Sehr gut!","Tschüss!","Tschüss!"];
       document.querySelectorAll(".dialog-audio").forEach(btn=>btn.onclick=()=>playGerman(dialogLines[Number(btn.dataset.line)]));
       document.getElementById("dialog-translate").onclick=()=>{const btn=document.getElementById("dialog-translate");const show=btn.getAttribute("aria-expanded")!=="true";document.querySelectorAll(".dialog-translation").forEach(p=>p.hidden=!show);btn.setAttribute("aria-expanded",String(show));btn.textContent=show?"Dölj översättning":"Visa översättning";};
@@ -791,6 +794,7 @@ const playGerman = (() => {
         document.getElementById("settings-options").hidden=key!=="settings";
         document.getElementById("flashcards-panel").hidden=key!=="flashcards";
         document.getElementById("texts-panel").hidden=key!=="texts";
+        if(key==="texts")showDialog(false);
         home.hidden=key!=="home";page.hidden=key==="home";
         if(key!=="home"){document.getElementById("tab-heading").textContent=tabs[key][0];document.getElementById("tab-description").textContent=tabs[key][1];}
         nav.querySelectorAll("button").forEach(b=>b.removeAttribute("aria-current"));
