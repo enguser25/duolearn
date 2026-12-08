@@ -5,7 +5,7 @@ const playGerman = (() => {
   const slug = text => text.trim().toLocaleLowerCase("de")
     .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  const available = new Set(["hallo","ja","nein","danke","bitte","tschuess","guten","morgen","ich","du","bin","bist","hier","da","muede","gut","sehr","guten-morgen","du-bist","ich-bin","ich-bin-hier","du-bist-da","sehr-gut","hungrig","durstig","krank","ich-bin-hungrig","du-bist-durstig","ich-bin-krank","ich-bin-durstig","du-bist-hungrig","du-bist-krank","nein-danke","ja-bitte","ich-bin-muede","du-bist-muede","wie-geht-s","nicht-gut","und-dir","nicht","und","dir","wie","geht-s"]);
+  const available = new Set(["hallo","ja","nein","danke","bitte","tschuess","guten","morgen","ich","du","bin","bist","hier","da","muede","gut","sehr","guten-morgen","du-bist","ich-bin","ich-bin-hier","du-bist-da","sehr-gut","hungrig","durstig","krank","ich-bin-hungrig","du-bist-durstig","ich-bin-krank","ich-bin-durstig","du-bist-hungrig","du-bist-krank","nein-danke","ja-bitte","ich-bin-muede","du-bist-muede","wie-geht-s","nicht-gut","und-dir","nicht","und","dir","wie","geht-s","gut-danke"]);
   return text => {
     const id = ++request;
     if (activeAudio) { activeAudio.pause(); activeAudio = null; }
@@ -763,7 +763,10 @@ const playGerman = (() => {
 
 (() => {
       const nav=document.getElementById("bottom-nav"), home=document.getElementById("home"), page=document.getElementById("tab-page");
-      const tabs={texts:["Texts","Reading practice is coming soon."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Välj en sektion och försök minnas betydelsen innan du vänder kortet."],settings:["Inställningar","Hantera dina inställningar och läs om integritet."]};
+      const tabs={texts:["Texts","Läs korta dialoger med ord du redan har tränat på."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Välj en sektion och försök minnas betydelsen innan du vänder kortet."],settings:["Inställningar","Hantera dina inställningar och läs om integritet."]};
+      const dialogLines=["Hallo!","Hallo!","Wie geht's?","Gut, danke!","Und dir?","Sehr gut!","Tschüss!","Tschüss!"];
+      document.querySelectorAll(".dialog-audio").forEach(btn=>btn.onclick=()=>playGerman(dialogLines[Number(btn.dataset.line)]));
+      document.getElementById("dialog-translate").onclick=()=>{const btn=document.getElementById("dialog-translate");const show=btn.getAttribute("aria-expanded")!=="true";document.querySelectorAll(".dialog-translation").forEach(p=>p.hidden=!show);btn.setAttribute("aria-expanded",String(show));btn.textContent=show?"Dölj översättning":"Visa översättning";};
       const flashSections=[{title:"Sektion 1",cards:[["Hallo","Hej"],["Ja","Ja"],["Nein","Nej"],["Danke","Tack"],["Bitte","Snälla / varsågod"],["Tschüss","Hej då"],["Guten","God (i Guten Morgen)"],["Morgen","Morgon"],["ich","Jag"],["du","Du"],["bin","Är (jag)"],["bist","Är (du)"],["hier","Här"],["da","Där"],["müde","Trött"],["gut","Bra"],["sehr","Mycket"],["hungrig","Hungrig"],["durstig","Törstig"],["krank","Sjuk"],["Wie geht's?","Hur mår du?"],["nicht","Inte"],["und","Och"],["Und dir?","Och du?"],["Nicht gut","Inte bra"]]}];
       let cards=flashSections[0].cards;
       const sectionPicker=document.getElementById("flash-section");
@@ -787,6 +790,7 @@ const playGerman = (() => {
         document.getElementById("settings-policy").hidden=true;
         document.getElementById("settings-options").hidden=key!=="settings";
         document.getElementById("flashcards-panel").hidden=key!=="flashcards";
+        document.getElementById("texts-panel").hidden=key!=="texts";
         home.hidden=key!=="home";page.hidden=key==="home";
         if(key!=="home"){document.getElementById("tab-heading").textContent=tabs[key][0];document.getElementById("tab-description").textContent=tabs[key][1];}
         nav.querySelectorAll("button").forEach(b=>b.removeAttribute("aria-current"));
