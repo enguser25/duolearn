@@ -1,0 +1,1 @@
+German speech generated with Piper (OHF-Voice/piper1-gpl) and the Thorsten-Voice Piper-Thorsten-CC0 model (CC0 1.0). Voice: Thorsten Müller. See https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0 for model details.
