@@ -792,7 +792,7 @@ const playGerman = (() => {
       document.getElementById("flash-audio").onclick=()=>playGerman(cards[cardIndex][0]);
       drawCard();
       const achievements=document.getElementById("settings-achievements");
-      document.getElementById("open-achievements").onclick=()=>{page.hidden=true;achievements.hidden=false;window.scrollTo(0,0);};
+      document.getElementById("open-achievements").onclick=()=>{let unlocked=false;try{unlocked=localStorage.getItem("duolearn_lesson1_done")==="true";}catch(_){} document.getElementById("first-lesson-icon").style.filter=unlocked?"none":"grayscale(1)";document.getElementById("first-lesson-achievement-status").textContent=unlocked?"Upplåst ✓":"Låst · Slutför lektion 1";page.hidden=true;achievements.hidden=false;window.scrollTo(0,0);};
       document.getElementById("back-achievements").onclick=()=>{achievements.hidden=true;page.hidden=false;window.scrollTo(0,0);};
       document.getElementById("open-policies").onclick=()=>{page.hidden=true;document.getElementById("settings-policy").hidden=false;window.scrollTo(0,0);};
       document.getElementById("back-settings").onclick=()=>{document.getElementById("settings-policy").hidden=true;page.hidden=false;window.scrollTo(0,0);};
