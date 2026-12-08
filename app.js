@@ -651,6 +651,25 @@ const playGerman = (() => {
       if(document.getElementById("start-lesson5"))document.getElementById("start-lesson5").onclick=()=>startLesson(5);
       if(document.getElementById("start-lesson6"))document.getElementById("start-lesson6").onclick=()=>startLesson(6);
       for(let n=7;n<=8;n++){const btn=document.getElementById("start-lesson"+n);if(btn)btn.onclick=()=>startLesson(n);}
+      function celebrate(){
+        if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+        const canvas=document.createElement("canvas");
+        canvas.setAttribute("aria-hidden","true");
+        Object.assign(canvas.style,{position:"fixed",inset:"0",width:"100%",height:"100%",pointerEvents:"none",zIndex:"9999"});
+        document.body.append(canvas);
+        const ctx=canvas.getContext("2d");if(!ctx){canvas.remove();return;}
+        const width=canvas.width=innerWidth,height=canvas.height=innerHeight;
+        const colors=["#6366f1","#22c55e","#f59e0b","#ec4899","#38bdf8"];
+        const particles=[];
+        for(let i=0;i<100;i++)particles.push({x:Math.random()*width,y:-Math.random()*height*.5,vx:(Math.random()-.5)*5,vy:2+Math.random()*4,c:colors[i%5],size:4+Math.random()*6,burst:false});
+        for(let j=0;j<3;j++){const x=width*(.2+j*.3),y=height*(.25+Math.random()*.2);for(let i=0;i<24;i++){const a=i*Math.PI/12;particles.push({x,y,vx:Math.cos(a)*(2+Math.random()*4),vy:Math.sin(a)*(2+Math.random()*4),c:colors[(i+j)%5],size:3,burst:true});}}
+        const start=performance.now();let last=start;
+        function frame(now){const dt=Math.min(2,(now-last)/16.67);last=now;const elapsed=now-start;ctx.clearRect(0,0,width,height);ctx.globalAlpha=Math.max(0,Math.min(1,(2200-elapsed)/500));for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.burst?.045:.025)*dt;ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,p.size,p.burst?p.size:p.size*.55);}if(elapsed<2200)requestAnimationFrame(frame);else canvas.remove();}
+        requestAnimationFrame(frame);
+      }
+      function playSuccess(){
+        try{const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;const ac=new AudioContextClass();ac.resume().then(()=>{[523.25,659.25,783.99,1046.5].forEach((freq,i)=>{const osc=ac.createOscillator(),gain=ac.createGain(),t=ac.currentTime+i*.12;osc.type="sine";osc.frequency.value=freq;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.055,t+.025);gain.gain.exponentialRampToValueAtTime(.001,t+.22);osc.connect(gain);gain.connect(ac.destination);osc.start(t);osc.stop(t+.23);if(i===3)osc.onended=()=>ac.close();});}).catch(()=>ac.close());}catch(_){}
+      }
       function render(){
         window.scrollTo(0,0);
         if(i===qs.length){
@@ -658,6 +677,7 @@ const playGerman = (() => {
           try{localStorage.setItem("duolearn_lesson"+currentLesson+"_done","true")}catch(_){}
           completedLessons.add(currentLesson);
           refreshLessonLocks();
+          celebrate();playSuccess();
           area.append(button("Back to home",showHome));return;
         }
         const q=qs[i];area.innerHTML="<small>"+(i<10?"EXERCISE "+(i+1)+" / 10":"REVIEW "+(i-9)+" / "+(qs.length-10))+"</small><div class='progress-track'><div style='width:"+Math.floor(i/qs.length*100)+"%'></div></div><h2></h2><div class='exercise'></div><p role='status'></p>";
