@@ -745,7 +745,8 @@ const playGerman = (() => {
               if(matched.size===q.pairs.length)done();
             }else{
               mistakes++;
-              retryLater("Inte riktigt. Matchningsövningen kommer tillbaka i slutet.");
+              feedback.textContent="Inte riktigt. Försök matcha igen!";
+              feedback.style.color="#a16207";
             }
           }
           for(let k=0;k<q.pairs.length;k++){
