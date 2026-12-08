@@ -791,11 +791,15 @@ const playGerman = (() => {
       document.getElementById("flash-next").onclick=()=>{cardIndex=(cardIndex+1)%cards.length;flipped=false;drawCard();};
       document.getElementById("flash-audio").onclick=()=>playGerman(cards[cardIndex][0]);
       drawCard();
+      const achievements=document.getElementById("settings-achievements");
+      document.getElementById("open-achievements").onclick=()=>{page.hidden=true;achievements.hidden=false;window.scrollTo(0,0);};
+      document.getElementById("back-achievements").onclick=()=>{achievements.hidden=true;page.hidden=false;window.scrollTo(0,0);};
       document.getElementById("open-policies").onclick=()=>{page.hidden=true;document.getElementById("settings-policy").hidden=false;window.scrollTo(0,0);};
       document.getElementById("back-settings").onclick=()=>{document.getElementById("settings-policy").hidden=true;page.hidden=false;window.scrollTo(0,0);};
       nav.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
         const key=button.dataset.page;
         document.getElementById("settings-policy").hidden=true;
+        achievements.hidden=true;
         document.getElementById("settings-options").hidden=key!=="settings";
         document.getElementById("flashcards-panel").hidden=key!=="flashcards";
         document.getElementById("texts-panel").hidden=key!=="texts";
