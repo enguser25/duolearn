@@ -209,6 +209,23 @@
   }
 ];
       let currentLesson=1, qs=lesson1;
+      const lessons=[lesson1,lesson2,lesson3];
+      const completedLessons=new Set();
+      for(let n=1;n<=lessons.length;n++){
+        try{if(localStorage.getItem("duolearn_lesson"+n+"_done")==="true")completedLessons.add(n);}catch(_){}
+      }
+      function isUnlocked(n){return n===1||completedLessons.has(n)||completedLessons.has(n-1);}
+      function refreshLessonLocks(){
+        for(let n=1;n<=lessons.length;n++){
+          const btn=document.getElementById(n===1?"start-lesson":"start-lesson"+n);
+          const status=document.getElementById(n===1?"lesson-status":"lesson"+n+"-status");
+          if(completedLessons.has(n)){markCompleted(n);btn.disabled=false;continue;}
+          const unlocked=isUnlocked(n);
+          btn.disabled=!unlocked;
+          btn.textContent=unlocked?"Start lesson":"🔒 Locked";
+          status.textContent=unlocked?"10 exercises":"Complete lesson "+(n-1)+" to unlock";
+        }
+      }
       function markCompleted(n){document.getElementById("lesson"+n+"-card").classList.add("completed");document.getElementById(n===1?"lesson-status":"lesson"+n+"-status").textContent="✓ Completed · Practice again anytime";document.getElementById(n===1?"start-lesson":"start-lesson"+n).textContent="Practice again";}
       let i=0, mistakes=0;
       const norm=s=>s.trim().toLocaleLowerCase("de").replace(/[.!?]+$/,"").replace(/\s+/g," ");
@@ -217,7 +234,8 @@
       function showHome(){lesson.hidden=true;home.hidden=false;document.getElementById("bottom-nav").hidden=false;}
       document.getElementById("exit-lesson").onclick=showHome;
       function startLesson(n){
-        currentLesson=n;qs=[lesson1,lesson2,lesson3][n-1];
+        if(!isUnlocked(n))return;
+        currentLesson=n;qs=lessons[n-1];
         home.hidden=true;lesson.hidden=false;document.getElementById("bottom-nav").hidden=true;i=0;mistakes=0;
         render();
       }
@@ -229,7 +247,8 @@
         if(i===qs.length){
           area.innerHTML="<h2>Lesson complete! 🎉</h2><p>10 of 10 exercises completed.</p><p>Attempts to improve: "+mistakes+"</p>";
           try{localStorage.setItem("duolearn_lesson"+currentLesson+"_done","true")}catch(_){}
-          markCompleted(currentLesson);
+          completedLessons.add(currentLesson);
+          refreshLessonLocks();
           area.append(button("Back to home",showHome));return;
         }
         const q=qs[i];area.innerHTML="<small>EXERCISE "+(i+1)+" / 10</small><div class='progress-track'><div style='width:"+i*10+"%'></div></div><h2></h2><div class='exercise'></div><p role='status'></p>";
@@ -244,7 +263,7 @@
         if(q.type==="build"){let selected=[];const target=document.createElement("div"), bank=document.createElement("div");target.className=bank.className="word-bank";target.style.minHeight="48px";function draw(){target.replaceChildren();bank.replaceChildren();selected.forEach(j=>target.append(button(q.tokens[j],()=>{selected=selected.filter(k=>k!==j);draw()})));q.tokens.forEach((w,j)=>{const b=button(w,()=>{selected.push(j);draw()});b.disabled=selected.includes(j);bank.append(b);});}body.append(target,bank,button("Kontrollera",()=>check(selected.map(j=>q.tokens[j]).join(" "))));draw();}
         if(q.type==="match"){const grid=document.createElement("div");grid.className="match-grid";const sv={Hello:"Hej",Yes:"Ja",No:"Nej","Thank you":"Tack",I:"Jag",am:"är",here:"här",tired:"trött","Please / You\u0027re welcome":"Varsågod / snälla"};let selected=-1,matched=new Set();const left=[],right=[];const order=[2,0,3,1];for(let j=0;j<4;j++){const l=button(q.pairs[j][0],()=>{selected=j;left.forEach((b,k)=>b.setAttribute("aria-pressed",String(k===j)));},"answer-choice");left.push(l);const k=order[j];const r=button(sv[q.pairs[k][1]]||q.pairs[k][1],()=>{if(selected<0)return;if(selected===k){matched.add(k);left[k].disabled=true;right[k].disabled=true;left[k].setAttribute("aria-pressed","false");selected=-1;feedback.textContent="Rätt ordpar!";if(matched.size===4)done();}else{mistakes++;feedback.textContent="Försök igen!";}},"answer-choice");right[k]=r;grid.append(l,r);}body.append(grid);}
       }
-      try{for(const n of [1,2,3])if(localStorage.getItem("duolearn_lesson"+n+"_done")==="true")markCompleted(n)}catch(_){}
+      refreshLessonLocks();
     })();
 
 (() => {
