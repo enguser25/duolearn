@@ -208,8 +208,132 @@
     "hint": "Välj rätt form av verbet."
   }
 ];
+      const lesson4 = [
+  {
+    "type": "match",
+    "pairs": [
+      [
+        "hier",
+        "här"
+      ],
+      [
+        "da",
+        "där"
+      ],
+      [
+        "müde",
+        "trött"
+      ],
+      [
+        "gut",
+        "bra"
+      ]
+    ],
+    "hint": "hier = här · da = där · müde = trött · gut = bra"
+  },
+  {
+    "type": "choice",
+    "q": "Ich bin hier.",
+    "opts": [
+      "Jag är här",
+      "Jag är trött",
+      "Du är där"
+    ],
+    "a": "Jag är här",
+    "hint": "Lyssna och välj betydelsen."
+  },
+  {
+    "type": "write",
+    "q": "Skriv 'här' på tyska.",
+    "a": "hier",
+    "hint": "Börjar på h."
+  },
+  {
+    "type": "build",
+    "q": "Jag är trött.",
+    "tokens": [
+      "müde",
+      "Ich",
+      "bin"
+    ],
+    "a": "Ich bin müde",
+    "hint": "Ich bin = jag är · müde = trött"
+  },
+  {
+    "type": "choice",
+    "q": "Du bist da.",
+    "opts": [
+      "Du är här",
+      "Du är där",
+      "Jag är där"
+    ],
+    "a": "Du är där",
+    "hint": "da = där (i denna mening)"
+  },
+  {
+    "type": "write",
+    "q": "Skriv 'trött' på tyska.",
+    "a": "müde",
+    "hint": "Du kan också skriva muede."
+  },
+  {
+    "type": "build",
+    "q": "Du är där.",
+    "tokens": [
+      "da",
+      "bist",
+      "Du"
+    ],
+    "a": "Du bist da",
+    "hint": "Du bist = du är"
+  },
+  {
+    "type": "match",
+    "pairs": [
+      [
+        "Ich bin hier",
+        "Jag är här"
+      ],
+      [
+        "Du bist da",
+        "Du är där"
+      ],
+      [
+        "Ich bin müde",
+        "Jag är trött"
+      ],
+      [
+        "gut",
+        "bra"
+      ]
+    ],
+    "hint": "Repetera meningarna."
+  },
+  {
+    "type": "choice",
+    "q": "Sehr gut!",
+    "opts": [
+      "Mycket bra!",
+      "Hej då!",
+      "Jag är trött!"
+    ],
+    "a": "Mycket bra!",
+    "hint": "Bonusfras: sehr = mycket."
+  },
+  {
+    "type": "build",
+    "q": "Du är trött.",
+    "tokens": [
+      "müde",
+      "Du",
+      "bist"
+    ],
+    "a": "Du bist müde",
+    "hint": "Du bist + müde"
+  }
+];
       let currentLesson=1, qs=lesson1;
-      const lessons=[lesson1,lesson2,lesson3];
+      const lessons=[lesson1,lesson2,lesson3,lesson4];
       const completedLessons=new Set();
       for(let n=1;n<=lessons.length;n++){
         try{if(localStorage.getItem("duolearn_lesson"+n+"_done")==="true")completedLessons.add(n);}catch(_){}
@@ -242,6 +366,7 @@
       document.getElementById("start-lesson").onclick=()=>startLesson(1);
       document.getElementById("start-lesson2").onclick=()=>startLesson(2);
       document.getElementById("start-lesson3").onclick=()=>startLesson(3);
+      document.getElementById("start-lesson4").onclick=()=>startLesson(4);
       function render(){
         window.scrollTo(0,0);
         if(i===qs.length){
