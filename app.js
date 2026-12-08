@@ -484,7 +484,7 @@ const playGerman = (() => {
     "hint": "Använd Du bist och ordet för sjuk."
   }
 ];
-      const lesson6 = [
+      const lesson7 = [
   {
     "type": "match",
     "pairs": [
@@ -605,10 +605,15 @@ const playGerman = (() => {
     "hint": "Wie + geht's"
   }
 ];
+      const lesson6 = [{"type":"match","pairs":[["hungrig","Hungrig"],["durstig","Törstig"],["krank","Sjuk"],["müde","Trött"]],"hint":"Repetera orden från förra lektionen."},{"type":"choice","q":"Du bist hungrig.","opts":["Du är hungrig","Jag är hungrig","Du är sjuk"],"a":"Du är hungrig"},{"type":"write","q":"Skriv 'hungrig' på tyska.","a":"hungrig"},{"type":"build","q":"Jag är sjuk.","tokens":["krank","bin","Ich"],"a":"Ich bin krank"},{"type":"choice","q":"Ich bin durstig.","opts":["Jag är törstig","Jag är trött","Du är törstig"],"a":"Jag är törstig"},{"type":"write","q":"Skriv 'trött' på tyska.","a":"müde"},{"type":"build","q":"Du är törstig.","tokens":["durstig","bist","Du"],"a":"Du bist durstig"},{"type":"match","pairs":[["Ich bin hungrig","Jag är hungrig"],["Du bist krank","Du är sjuk"],["Ich bin müde","Jag är trött"],["Du bist durstig","Du är törstig"]],"hint":"Ich bin = jag är · Du bist = du är"},{"type":"choice","q":"Du bist krank.","opts":["Du är sjuk","Jag är sjuk","Du är trött"],"a":"Du är sjuk"},{"type":"build","q":"Jag är hungrig.","tokens":["hungrig","bin","Ich"],"a":"Ich bin hungrig"}];
+      const lesson8 = [{"type":"match","pairs":[["Wie geht's?","Hur mår du?"],["Sehr gut","Mycket bra"],["Nicht gut","Inte bra"],["Und dir?","Och du?"]],"hint":"Repetera frågan och svaren."},{"type":"choice","q":"Wie geht's?","opts":["Hur mår du?","Hej då","Tack"],"a":"Hur mår du?"},{"type":"write","q":"Skriv 'bra' på tyska.","a":"gut"},{"type":"build","q":"Mycket bra.","tokens":["gut","Sehr"],"a":"Sehr gut"},{"type":"choice","q":"Und dir?","opts":["Och du?","Jag är trött","Hej"],"a":"Och du?"},{"type":"write","q":"Skriv 'inte' på tyska.","a":"nicht"},{"type":"build","q":"Inte bra.","tokens":["gut","Nicht"],"a":"Nicht gut"},{"type":"match","pairs":[["Hallo","Hej"],["Danke","Tack"],["Ich bin müde","Jag är trött"],["Und dir?","Och du?"]],"hint":"Repetera hälsningar och hur du mår."},{"type":"choice","q":"Ich bin müde.","opts":["Jag är trött","Du är trött","Jag är sjuk"],"a":"Jag är trött"},{"type":"build","q":"Hur mår du?","tokens":["geht's","Wie"],"a":"Wie geht's"}];
       let currentLesson=1, qs=lesson1;
       const lessons=[lesson1,lesson2,lesson3,lesson4];
       if(document.getElementById("start-lesson5"))lessons.push(lesson5);
       if(document.getElementById("start-lesson6"))lessons.push(lesson6);
+      if(document.getElementById("start-lesson7"))lessons.push(lesson7);
+      if(document.getElementById("start-lesson8"))lessons.push(lesson8);
+      try { if(!localStorage.getItem("duolearn_curriculum_v2")) { if(localStorage.getItem("duolearn_lesson6_done")==="true") { localStorage.setItem("duolearn_lesson7_done","true"); localStorage.removeItem("duolearn_lesson6_done"); } localStorage.setItem("duolearn_curriculum_v2","true"); } } catch(_) {}
       const completedLessons=new Set();
       for(let n=1;n<=lessons.length;n++){
         try{if(localStorage.getItem("duolearn_lesson"+n+"_done")==="true")completedLessons.add(n);}catch(_){}
@@ -645,6 +650,7 @@ const playGerman = (() => {
       document.getElementById("start-lesson4").onclick=()=>startLesson(4);
       if(document.getElementById("start-lesson5"))document.getElementById("start-lesson5").onclick=()=>startLesson(5);
       if(document.getElementById("start-lesson6"))document.getElementById("start-lesson6").onclick=()=>startLesson(6);
+      for(let n=7;n<=8;n++){const btn=document.getElementById("start-lesson"+n);if(btn)btn.onclick=()=>startLesson(n);}
       function render(){
         window.scrollTo(0,0);
         if(i===qs.length){
@@ -688,10 +694,10 @@ const playGerman = (() => {
         if(q.type==="write"){const input=document.createElement("input");input.placeholder="Skriv på tyska";input.setAttribute("aria-label","Ditt svar");body.append(input,button("Kontrollera",()=>check(input.value)));input.onkeydown=e=>{if(e.key==="Enter")check(input.value)};}
         if(q.type==="choice"){const prompt=document.createElement("p");prompt.textContent=q.q;body.append(prompt);if(q.q!=="Vill du tacka nej?")body.append(button("🔊 Lyssna",()=>speak(q.q),"answer-choice"));q.opts.forEach(a=>body.append(button(a,()=>check(a),"answer-choice")));}
         if(q.type==="build"){
-          const pool=["Hallo","Nein","Danke","Bitte","Ja","Morgen","Ich","Du","bin","bist","hier","da","müde","gut"];
+          const pool=["Hallo","Nein","Danke","Bitte","Ja"]; if(currentLesson>=2)pool.push("Morgen","Guten","Tschüss"); if(currentLesson>=3)pool.push("Ich","Du","bin","bist"); if(currentLesson>=4)pool.push("hier","da","müde","gut","sehr");
           const tokens=q.tokens.slice();
           if(currentLesson>=5)pool.push("hungrig","durstig","krank");
-          if(currentLesson>=6)pool.push("nicht","und","dir","Wie","geht's");
+          if(currentLesson>=7)pool.push("nicht","und","dir","Wie","geht's");
           const extras=pool.filter(w=>!tokens.some(t=>norm(t)===norm(w)));
           for(let k=0;k<2;k++){const pos=Math.floor(Math.random()*extras.length);tokens.push(extras.splice(pos,1)[0]);}
           for(let k=tokens.length-1;k>0;k--){const pos=Math.floor(Math.random()*(k+1));[tokens[k],tokens[pos]]=[tokens[pos],tokens[k]];}
