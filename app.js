@@ -11,7 +11,7 @@ const playGerman = (() => {
     if (activeAudio) { activeAudio.pause(); activeAudio = null; }
     const key = slug(text);
     if (!available.has(key)) { console.warn("Piper audio not available:", key); return; }
-    const audio = new Audio("./audio/" + (key === "bitte" ? "bitte-v2" : key) + ".mp3");
+    const audio = new Audio("/audio/" + (key === "bitte" ? "bitte-v2" : key) + ".mp3");
     activeAudio = audio;
     let failed = false;
     const onFailure = () => {
