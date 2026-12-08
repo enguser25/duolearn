@@ -38,7 +38,7 @@ jobs:
           from pathlib import Path
           from piper import PiperVoice, SynthesisConfig
           voice = PiperVoice.load(str(Path(os.environ["RUNNER_TEMP"]) / "voice.onnx"))
-          words = ["Hallo!","Ja","Nein","Danke!","Bitte","Tschüss!","Guten","Morgen","Ich","Du","bin","bist","hier","da","müde","gut","sehr","Guten Morgen!","Du bist","Ich bin","Ich bin hier.","Du bist da.","Sehr gut!","hungrig","durstig","krank","Ich bin hungrig.","Du bist durstig.","Ich bin krank.","Ich bin durstig.","Du bist hungrig.","Du bist krank.","Nein, danke.","Ja, bitte.","Ich bin müde.","Du bist müde."]
+          words = ["Hallo!","Ja","Nein","Danke!","Bitte","Tschüss!","Guten","Morgen","Ich","Du","bin","bist","hier","da","müde","gut","sehr","Guten Morgen!","Du bist","Ich bin","Ich bin hier.","Du bist da.","Sehr gut!","hungrig","durstig","krank","Ich bin hungrig.","Du bist durstig.","Ich bin krank.","Ich bin durstig.","Du bist hungrig.","Du bist krank.","Nein, danke.","Ja, bitte.","Ich bin müde.","Du bist müde.","Wie geht's?","Nicht gut","Und dir?","nicht","und","dir","Wie","geht's"]
           out = Path("audio")
           out.mkdir(exist_ok=True)
           for word in words:
