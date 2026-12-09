@@ -787,7 +787,36 @@ const playGerman = (() => {
       let cards=flashSections[0].cards;
       const sectionPicker=document.getElementById("flash-section");
       flashSections.forEach((section,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=section.title+" · "+section.cards.length+" words";sectionPicker.append(option);});
-      sectionPicker.onchange=()=>{cards=flashSections[Number(sectionPicker.value)].cards;cardIndex=0;flipped=false;drawCard();};
+      const lessonPicker=document.getElementById("flash-lesson");
+      const extraCards=[["Was","Vad"],["ist","Är"],["das","Det"],["Was ist das?","Vad är det?"],["weiß","Vet"],["Ich weiß","Jag vet"],["Ich weiß nicht","Jag vet inte"]];
+      const cardIndexByWord=new Map([...flashSections[0].cards,...extraCards].map(card=>[card[0].toLowerCase(),card]));
+      const lessonWords=[
+        ["Hallo","Ja","Nein","Danke","Bitte"],
+        ["Hallo","Nein","Danke","Bitte","Tschüss","Guten","Morgen"],
+        ["ich","du","bin","bist"],
+        ["ich","du","bin","bist","hier","da","müde","gut"],
+        ["hungrig","durstig","krank","müde","ich","du","bin","bist"],
+        ["hungrig","durstig","krank","müde","ich","du","bin","bist"],
+        ["Wie geht's?","gut","sehr","nicht","und","Und dir?","Nicht gut"],
+        ["Wie geht's?","gut","sehr","nicht","und","Und dir?","Nicht gut","müde","krank"],
+        ["Was","ist","das","Was ist das?","Hallo","Danke"],
+        ["Was","ist","das","Was ist das?","Wie geht's?","Und dir?","gut","sehr","ich","bin","müde"],
+        ["ich","weiß","nicht","Ich weiß","Ich weiß nicht"]
+      ];
+      const lessonCards=lessonWords.map(words=>words.map(word=>cardIndexByWord.get(word.toLowerCase())).filter(Boolean));
+      function populateLessons(){
+        lessonPicker.replaceChildren();
+        const all=document.createElement("option");all.value="all";all.textContent="Section overview · "+flashSections[0].cards.length+" words";lessonPicker.append(all);
+        lessonCards.forEach((list,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="Lesson "+(index+1)+" · "+list.length+" words";lessonPicker.append(option);});
+        lessonPicker.value="all";
+      }
+      function selectCards(){
+        cards=lessonPicker.value==="all"?flashSections[Number(sectionPicker.value)].cards:lessonCards[Number(lessonPicker.value)];
+        cardIndex=0;flipped=false;drawCard();
+      }
+      populateLessons();
+      sectionPicker.onchange=()=>{populateLessons();selectCards();};
+      lessonPicker.onchange=selectCards;
       let cardIndex=0, flipped=false;
       function drawCard(){
         document.getElementById("flash-count").textContent=(cardIndex+1)+" / "+cards.length;
