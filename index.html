@@ -12,6 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
+  <p id="account-loading" role="status" style="padding:24px;text-align:center">Loading DuoLearn…</p>
   <main id="onboarding" class="onboarding" hidden>
     <div class="panel">
       <div class="brand">DuoLearn</div>
@@ -40,7 +41,7 @@
       <p class="subtitle">Before you get started, please review our basic Terms of Use and Privacy Notice.</p>
       <section class="policy-card">
         <h2>🔒 Your privacy</h2>
-        <p>Your optional referral answer and onboarding preferences are stored in your browser. Clearing site data removes them. This prototype does not require an account. GitHub hosts the site, and Google Fonts provides the typeface; these services may receive technical connection data such as your IP address.</p>
+        <p>Your optional referral answer and onboarding preferences are stored in your browser. Clearing site data removes them. An account is optional. If you register, your email, authentication data and completed lessons are processed by Supabase; Cloudflare runs the account API and uses secure session cookies. Guest progress remains on this browser. GitHub hosts the site, and Google Fonts provides the typeface; these services may receive technical connection data such as your IP address.</p>
       </section>
       <section class="policy-card">
         <h2>🎓 Learning first</h2>
@@ -58,7 +59,7 @@
         <label class="policy-agreement"><input id="policy-agree" type="checkbox" required><span>I agree to the Terms of Use and acknowledge the Privacy Notice.</span></label>
         <button id="policy-continue" type="submit" disabled>Continue</button>
       </form>
-      <p class="subtitle" style="font-size:12px;margin-top:16px">Prototype policy · Version 1</p>
+      <p class="subtitle" style="font-size:12px;margin-top:16px">Prototype policy · Version 2</p>
     </div>
   </main>
 
@@ -120,7 +121,7 @@
       <button id="flash-face" class="flashcard-face" type="button"><strong id="flash-word"></strong><small id="flash-label"></small></button>
       <button id="flash-audio" type="button" class="answer-choice">🔊 Lyssna på tyska</button>
       <div class="flash-actions"><button id="flash-prev" type="button" class="answer-choice">← Föregående</button><button id="flash-next" type="button">Nästa →</button></div>
-      </div><div id="settings-options" hidden><button id="open-policies" type="button" class="answer-choice">🛡️ Policyer och säkerhet →</button><button id="open-achievements" type="button" class="answer-choice">🏆 Achievements →</button></div></section>
+      </div><div id="settings-options" hidden><section class="policy-card" aria-labelledby="account-heading"><h2 id="account-heading">👤 Account</h2><p id="account-status" role="status" aria-live="polite">Checking your account…</p><form id="account-form" hidden><label for="account-email">Email</label><input id="account-email" class="answer-choice" type="email" autocomplete="email" required maxlength="254" style="width:100%;margin:8px 0"><label for="account-password">Password</label><input id="account-password" class="answer-choice" type="password" autocomplete="current-password" maxlength="128" required style="width:100%;margin:8px 0"><button type="submit" value="login">Sign in</button><button type="submit" value="signup" class="answer-choice" style="margin-top:8px">Create account</button><p class="subtitle">New accounts require at least 12 characters and email confirmation. Guest learning remains free.</p></form><div id="account-signed-in" hidden><p>Signed in as <strong id="account-email-label"></strong></p><button id="account-import" type="button" class="answer-choice">Import completed guest lessons</button><button id="account-retry" type="button" class="answer-choice">Retry sync</button><button id="account-logout" type="button">Sign out</button></div></section><button id="open-policies" type="button" class="answer-choice">🛡️ Policyer och säkerhet →</button><button id="open-achievements" type="button" class="answer-choice">🏆 Achievements →</button></div></section>
   </main>
   <main id="settings-achievements" class="home" hidden>
     <button id="back-achievements" type="button" class="skip">← Tillbaka till inställningar</button>
@@ -132,11 +133,11 @@
   <main id="settings-policy" class="home" hidden>
     <button id="back-settings" class="skip">← Tillbaka till inställningar</button>
     <h1>Policyer och säkerhet</h1>
-    <section class="policy-card"><h2>🔒 Integritet</h2><p>Dina framsteg och välkomstinställningar sparas lokalt i webbläsaren. Om du rensar webbplatsens data försvinner de. GitHub och Google Fonts kan ta emot tekniska anslutningsuppgifter, exempelvis IP-adress.</p></section>
+    <section class="policy-card"><h2>🔒 Integritet</h2><p>Gästframsteg och välkomstinställningar sparas lokalt i webbläsaren. Med ett frivilligt konto sparas din e-postadress, autentiseringsuppgifter och slutförda lektioner hos Supabase. Cloudflare hanterar konto-API:t och säkra sessionscookies. GitHub och Google Fonts kan ta emot tekniska anslutningsuppgifter, exempelvis IP-adress.</p></section>
     <section class="policy-card"><h2>🎓 Användarvillkor</h2><p>DuoLearn är ett utbildningsprojekt. Innehållet kan innehålla fel och ger inte en officiell språkkvalifikation. Använd tjänsten ansvarsfullt, undvik spam och respektera upphovsrätt.</p></section>
-    <section class="policy-card"><h2>🛡️ Säkerhet</h2><p>Du behöver inget konto eller lösenord i den nuvarande versionen. Lämna aldrig ut lösenord eller känsliga personuppgifter i övningarna.</p></section>
+    <section class="policy-card"><h2>🛡️ Säkerhet</h2><p>Du kan fortsätta som gäst utan konto. Lämna aldrig ut lösenord eller känsliga personuppgifter i övningarna.</p></section>
     <section class="policy-card"><h2>🔄 Uppdateringar</h2><p>Funktioner och innehåll kan ändras. Viktiga policyändringar visas på nytt.</p></section>
-    <p class="subtitle">Preliminär policy · Version 1</p>
+    <p class="subtitle">Preliminär policy · Version 2</p>
   </main>
   <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation" hidden>
     <div class="nav-inner">
@@ -154,7 +155,8 @@
   
   
   
-  <script src="/app.js?v=25"></script>
+  <script src="/account.js?v=1"></script>
+  <script src="/app.js?v=26"></script>
   <script>
 (() => {
   const routes = {"/":"home","/texts":"texts","/quiz":"quiz","/flashcards":"flashcards","/settings":"settings","/settings/achievements":"settings","/settings/policies":"settings"};

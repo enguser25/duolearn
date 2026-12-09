@@ -26,6 +26,9 @@ const playGerman = (() => {
   };
 })();
 
+(async () => {
+  await window.duolearnAccount?.ready;
+  const loading=document.getElementById('account-loading');if(loading)loading.hidden=true;
 (() => {
       const completedKey = "duolearn_onboarding_source_completed";
       const sourceKey = "duolearn_onboarding_source";
@@ -36,7 +39,7 @@ const playGerman = (() => {
       let completed = false;
       try { completed = localStorage.getItem(completedKey) === "true"; } catch (_) {}
 
-      const policyVersion = "1";
+      const policyVersion = "2";
       const policyKey = "duolearn_policy_version";
       const policy = document.getElementById("policy");
       const agreement = document.getElementById("policy-agree");
@@ -622,7 +625,7 @@ const playGerman = (() => {
       try { if(!localStorage.getItem("duolearn_curriculum_v2")) { if(localStorage.getItem("duolearn_lesson6_done")==="true") { localStorage.setItem("duolearn_lesson7_done","true"); localStorage.removeItem("duolearn_lesson6_done"); } localStorage.setItem("duolearn_curriculum_v2","true"); } } catch(_) {}
       const completedLessons=new Set();
       for(let n=1;n<=lessons.length;n++){
-        try{if(localStorage.getItem("duolearn_lesson"+n+"_done")==="true")completedLessons.add(n);}catch(_){}
+        try{if(window.duolearnAccount ? window.duolearnAccount.hasLesson(n) : localStorage.getItem("duolearn_lesson"+n+"_done")==="true")completedLessons.add(n);}catch(_){}
       }
       function isUnlocked(n){return n===1||completedLessons.has(n)||completedLessons.has(n-1);}
       function refreshLessonLocks(){
@@ -680,7 +683,7 @@ const playGerman = (() => {
         window.scrollTo(0,0);
         if(i===qs.length){
           area.innerHTML="<h2>Lesson complete! 🎉</h2><p>10 of 10 exercises completed.</p><p>Attempts to improve: "+mistakes+"</p>";
-          try{localStorage.setItem("duolearn_lesson"+currentLesson+"_done","true")}catch(_){}
+          try{if(window.duolearnAccount)window.duolearnAccount.complete(currentLesson);else localStorage.setItem("duolearn_lesson"+currentLesson+"_done","true")}catch(_){}
           completedLessons.add(currentLesson);
           refreshLessonLocks();
           celebrate();playSuccess();
@@ -768,6 +771,7 @@ const playGerman = (() => {
         }
       }
       refreshLessonLocks();
+      window.addEventListener("duolearn-progress",()=>{for(let n=1;n<=lessons.length;n++)if(window.duolearnAccount.hasLesson(n))completedLessons.add(n);refreshLessonLocks();});
     })();
 
 (() => {
@@ -796,7 +800,7 @@ const playGerman = (() => {
       document.getElementById("flash-audio").onclick=()=>playGerman(cards[cardIndex][0]);
       drawCard();
       const achievements=document.getElementById("settings-achievements");
-      document.getElementById("open-achievements").onclick=()=>{let unlocked=false;try{unlocked=localStorage.getItem("duolearn_lesson1_done")==="true";}catch(_){} document.getElementById("first-lesson-icon").style.filter=unlocked?"none":"grayscale(1)";document.getElementById("first-lesson-achievement-status").textContent=unlocked?"Upplåst ✓":"Låst · Slutför lektion 1";let count=0;try{for(let n=1;n<=10;n++){if(localStorage.getItem("duolearn_lesson"+n+"_done")==="true")count++;}}catch(_){} for(const n of [5,10]){document.getElementById("achievement-"+n+"-icon").style.filter=count>=n?"none":"grayscale(1)";document.getElementById("achievement-"+n+"-status").textContent=count>=n?"Upplåst ✓":"Låst · "+count+"/"+n+" lektioner";}page.hidden=true;achievements.hidden=false;window.scrollTo(0,0);};
+      document.getElementById("open-achievements").onclick=()=>{let unlocked=false;try{unlocked=window.duolearnAccount ? window.duolearnAccount.hasLesson(1) : localStorage.getItem("duolearn_lesson1_done")==="true";}catch(_){} document.getElementById("first-lesson-icon").style.filter=unlocked?"none":"grayscale(1)";document.getElementById("first-lesson-achievement-status").textContent=unlocked?"Upplåst ✓":"Låst · Slutför lektion 1";let count=0;try{for(let n=1;n<=10;n++){if(window.duolearnAccount ? window.duolearnAccount.hasLesson(n) : localStorage.getItem("duolearn_lesson"+n+"_done")==="true")count++;}}catch(_){} for(const n of [5,10]){document.getElementById("achievement-"+n+"-icon").style.filter=count>=n?"none":"grayscale(1)";document.getElementById("achievement-"+n+"-status").textContent=count>=n?"Upplåst ✓":"Låst · "+count+"/"+n+" lektioner";}page.hidden=true;achievements.hidden=false;window.scrollTo(0,0);};
       document.getElementById("back-achievements").onclick=()=>{achievements.hidden=true;page.hidden=false;window.scrollTo(0,0);};
       document.getElementById("open-policies").onclick=()=>{page.hidden=true;document.getElementById("settings-policy").hidden=false;window.scrollTo(0,0);};
       document.getElementById("back-settings").onclick=()=>{document.getElementById("settings-policy").hidden=true;page.hidden=false;window.scrollTo(0,0);};
@@ -814,3 +818,5 @@ const playGerman = (() => {
         button.setAttribute("aria-current","page");window.scrollTo(0,0);
       }));
     })();
+
+})();
