@@ -122,11 +122,12 @@
     .flash-actions button { flex: 1; }
 
 /* Flashcard section picker */
-#flashcards-panel label[for="flash-section"] {
+#flashcards-panel label[for="flash-section"],
+#flashcards-panel label[for="flash-lesson"] {
   display:block; margin:18px 0 8px; font-size:13px;
   font-weight:800; color:var(--muted);
 }
-#flash-section {
+#flash-section, #flash-lesson {
   appearance:none; -webkit-appearance:none; display:block;
   width:100%; min-height:54px; margin:0 0 16px;
   padding:14px 46px 14px 16px; border:1.5px solid var(--primary);
@@ -136,9 +137,9 @@
   background-repeat:no-repeat; background-position:right 15px center;
   cursor:pointer; transition:background-color .15s,box-shadow .15s;
 }
-#flash-section:hover { background-color:color-mix(in srgb,var(--primary) 20%,var(--surface)); }
-#flash-section:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
-#flash-section option { background:var(--surface); color:var(--text); }
+#flash-section:hover, #flash-lesson:hover { background-color:color-mix(in srgb,var(--primary) 20%,var(--surface)); }
+#flash-section:focus-visible, #flash-lesson:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+#flash-section option, #flash-lesson option { background:var(--surface); color:var(--text); }
 
 
 /* Account controls and responsive, accessible login dialog. */
