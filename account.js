@@ -2,15 +2,52 @@
   const API='https://api.duolearn.org';
   const form=document.getElementById('account-form');
   const status=document.getElementById('account-status');
+  const dialog=document.getElementById('auth-dialog');
+  const feedback=document.getElementById('auth-feedback');
+  const nav=document.getElementById('bottom-nav');
+  const header=document.getElementById('site-header');
+  const submit=document.getElementById('auth-submit');
+  const passwordInput=document.getElementById('account-password');
+  let mode='login';
+  function chooseMode(next){
+    mode=next==='signup'?'signup':'login';
+    const signup=mode==='signup';
+    document.getElementById('auth-title').textContent=signup?'Create your account':'Welcome back!';
+    document.getElementById('auth-intro').textContent=signup?'Save your lessons and learn across devices.':'Sign in to pick up where you left off.';
+    submit.textContent=signup?'Create account':'Log in';
+    submit.value=mode;
+    passwordInput.autocomplete=signup?'new-password':'current-password';
+    passwordInput.minLength=signup?12:1;
+    passwordInput.value='';
+    document.getElementById('auth-password-hint').hidden=!signup;
+    document.getElementById('auth-switch-label').textContent=signup?'Already have an account?':'New to DuoLearn?';
+    document.getElementById('auth-switch').textContent=signup?'Log in':'Sign up';
+    feedback.hidden=true;
+    feedback.textContent='';
+  }
+  function openAuth(next){
+    if(user||busy)return;
+    chooseMode(next);
+    if(!dialog.open)dialog.showModal();
+    document.getElementById('account-email').focus();
+  }
+  document.querySelectorAll('[data-auth-open]').forEach(button=>button.addEventListener('click',()=>openAuth(button.dataset.authOpen)));
+  document.getElementById('auth-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>{passwordInput.value='';});
+  document.getElementById('auth-switch').addEventListener('click',()=>{if(!busy)chooseMode(mode==='signup'?'login':'signup');});
+  document.getElementById('header-account').addEventListener('click',()=>nav.querySelector('[data-page="settings"]').click());
+  function showHeader(){header.hidden=nav.hidden;}
+  new MutationObserver(showHeader).observe(nav,{attributes:true,attributeFilter:['hidden']});
+  showHeader();
   const signedIn=document.getElementById('account-signed-in');
   const emailLabel=document.getElementById('account-email-label');
   const importButton=document.getElementById('account-import');
   const retry=document.getElementById('account-retry');
   const logout=document.getElementById('account-logout');
-  const buttonList=[...form.querySelectorAll('button'),importButton,retry,logout];
+  const buttonList=[...form.querySelectorAll('button'),document.getElementById('auth-switch'),importButton,retry,logout];
   let user=null, lessons=new Set(), pending=new Set(), busy=false, queue=Promise.resolve();
   const valid=n=>Number.isInteger(n)&&n>=1&&n<=10000;
-  const tell=(message)=>{status.textContent=message;};
+  const tell=(message)=>{status.textContent=message;if(dialog.open){feedback.textContent=message;feedback.hidden=false;}};
   const pendingKey=()=>user?'duolearn_pending_'+user.id:null;
   function persist(){try{const key=pendingKey();if(key)localStorage.setItem(key,JSON.stringify([...pending]));}catch{}}
   function guestLessons(){const a=[];try{for(let n=1;n<=11;n++)if(localStorage.getItem('duolearn_lesson'+n+'_done')==='true')a.push(n);}catch{}return a;}
@@ -25,7 +62,9 @@
     }finally{clearTimeout(timeout);}
   }
   function display(){
-    form.hidden=!!user;
+    document.getElementById('header-guest').hidden=!!user;
+    document.getElementById('header-account').hidden=!user;
+    document.getElementById('settings-guest').hidden=!!user;
     signedIn.hidden=!user;
     emailLabel.textContent=user?.email||'';
     retry.hidden=!user;
@@ -84,7 +123,7 @@
   }
   form.addEventListener('submit',e=>{
     e.preventDefault();
-    const signup=e.submitter?.value==='signup';
+    const signup=mode==='signup';
     action(async()=>{
       await account.ready;
       if(user)return;
