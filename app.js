@@ -689,11 +689,12 @@ const playGerman = (() => {
         const q=qs[i];area.innerHTML="<small>"+(i<10?"EXERCISE "+(i+1)+" / 10":"REVIEW "+(i-9)+" / "+(qs.length-10))+"</small><div class='progress-track'><div style='width:"+Math.floor(i/qs.length*100)+"%'></div></div><h2></h2><div class='exercise'></div><p role='status'></p>";
         area.querySelector("h2").textContent=q.type==="match"?"Matcha orden":q.type==="choice"?"Välj ett passande svar":q.q;
         const body=area.querySelector(".exercise"), feedback=area.querySelector("[role=status]");
-        if(q.hint){const tip=document.createElement("p");tip.className="subtitle";tip.style.margin="0 0 6px";tip.textContent=q.hint;body.append(tip);}
+        if(q.hint){const tip=document.createElement("p");tip.className="subtitle";tip.style.margin="0 0 6px";if(q.type==="match"){tip.textContent=q.hint;body.append(tip);}else{tip.textContent=q.type==="write"?"Tips: börjar på "+Array.from(q.a)[0]+".":q.type==="build"?"Tips: meningen innehåller "+q.a.trim().split(/\s+/).length+" ord.":"Tips: lyssna på frågan och tänk på orden från tidigare övningar.";tip.hidden=true;const toggle=button("Visa ledtråd",()=>{tip.hidden=!tip.hidden;toggle.textContent=tip.hidden?"Visa ledtråd":"Dölj ledtråd";toggle.setAttribute("aria-expanded",String(!tip.hidden));},"answer-choice");toggle.setAttribute("aria-expanded","false");body.append(toggle,tip);}}
         let solved=false;
         function check(a){
           if(solved)return;
-          const actual=norm(a).replace(/ü/g,"ue").replace(/ß/g,"ss"), expected=norm(q.a).replace(/ü/g,"ue").replace(/ß/g,"ss");
+          const germanKeyboard=s=>norm(s).normalize("NFC").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");
+          const actual=germanKeyboard(a), expected=germanKeyboard(q.a);
           if(!actual){feedback.textContent="Skriv eller välj ett svar först.";feedback.style.color="#a16207";return;}
           if(actual===expected){done();return;}
           mistakes++;
