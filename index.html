@@ -189,12 +189,12 @@
         <div class="auth-field">
           <label for="account-password">Password</label>
           <input id="account-password" type="password" placeholder="Enter your password" autocomplete="current-password" maxlength="128" required>
-          <p id="auth-password-hint" class="auth-hint" hidden>Use at least 12 characters. Email confirmation is required.</p>
+          <p id="auth-password-hint" class="auth-hint" hidden>Use at least 12 characters.</p>
         </div>
         <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite" hidden></p>
         <button id="auth-submit" type="submit" value="login">Log in</button>
       </form>
-      <button id="auth-resend" type="button" class="auth-outline" style="margin-top:16px;min-height:44px">Resend verification email</button>
+      <button id="auth-resend" type="button" class="auth-outline" style="display:none;margin-top:16px;min-height:44px">Resend verification email</button>
       <div class="auth-switch"><span id="auth-switch-label">New to DuoLearn?</span> <button id="auth-switch" type="button">Sign up</button></div>
       <p class="auth-guest-note">You can always continue learning as a guest.</p>
     </div>
