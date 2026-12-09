@@ -8,8 +8,29 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=4">
+  <link rel="stylesheet" href="/style.css?v=5">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+/* Flashcard section picker */
+#flashcards-panel label[for="flash-section"],
+#flashcards-panel label[for="flash-lesson"] {
+  display:block; margin:18px 0 8px; font-size:13px;
+  font-weight:800; color:var(--muted);
+}
+#flash-section, #flash-lesson {
+  appearance:none; -webkit-appearance:none; display:block;
+  width:100%; min-height:54px; margin:0 0 16px;
+  padding:14px 46px 14px 16px; border:1.5px solid var(--primary);
+  border-radius:14px; font:inherit; font-weight:700; color:var(--text);
+  background-color:color-mix(in srgb,var(--primary) 12%,var(--surface));
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%236366F1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 15px center;
+  cursor:pointer; transition:background-color .15s,box-shadow .15s;
+}
+#flash-section:hover, #flash-lesson:hover { background-color:color-mix(in srgb,var(--primary) 20%,var(--surface)); }
+#flash-section:focus-visible, #flash-lesson:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+#flash-section option, #flash-lesson option { background:var(--surface); color:var(--text); }
+  </style>
 </head>
 <body>
   <p id="verification-notice" role="status" hidden style="max-width:720px;margin:16px auto;padding:16px 20px;border:1px solid #94A3B877;border-radius:12px;background:var(--surface);color:var(--text);line-height:1.6"></p>
