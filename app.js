@@ -5,7 +5,7 @@ const playGerman = (() => {
   const slug = text => text.trim().toLocaleLowerCase("de")
     .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  const available = new Set(["hallo","ja","nein","danke","bitte","tschuess","guten","morgen","ich","du","bin","bist","hier","da","muede","gut","sehr","guten-morgen","du-bist","ich-bin","ich-bin-hier","du-bist-da","sehr-gut","hungrig","durstig","krank","ich-bin-hungrig","du-bist-durstig","ich-bin-krank","ich-bin-durstig","du-bist-hungrig","du-bist-krank","nein-danke","ja-bitte","ich-bin-muede","du-bist-muede","wie-geht-s","nicht-gut","und-dir","nicht","und","dir","wie","geht-s","gut-danke","was","ist","das","was-ist-das","der","die","haus","mann","frau","das-haus","der-mann","die-frau"]);
+  const available = new Set(["hallo","ja","nein","danke","bitte","tschuess","guten","morgen","ich","du","bin","bist","hier","da","muede","gut","sehr","guten-morgen","du-bist","ich-bin","ich-bin-hier","du-bist-da","sehr-gut","hungrig","durstig","krank","ich-bin-hungrig","du-bist-durstig","ich-bin-krank","ich-bin-durstig","du-bist-hungrig","du-bist-krank","nein-danke","ja-bitte","ich-bin-muede","du-bist-muede","wie-geht-s","nicht-gut","und-dir","nicht","und","dir","wie","geht-s","gut-danke","was","ist","das","was-ist-das","weiss","ich-weiss","ich-weiss-nicht"]);
   return text => {
     const id = ++request;
     if (activeAudio) { activeAudio.pause(); activeAudio = null; }
@@ -609,18 +609,7 @@ const playGerman = (() => {
       const lesson9 = [{"type":"match","pairs":[["Was","Vad"],["ist","Är"],["das","Det"],["Was ist das?","Vad är det?"]]},{"type":"choice","q":"Was ist das?","a":"Vad är det?","opts":["Vad är det?","Hur mår du?","Och du?"]},{"type":"write","q":"Skriv 'vad' på tyska.","a":"was"},{"type":"build","q":"Vad är det?","a":"Was ist das","tokens":["das","ist","Was"]},{"type":"choice","q":"das","a":"Det","opts":["Jag","Det","Här"]},{"type":"write","q":"Skriv 'det' på tyska.","a":"das"},{"type":"build","q":"Vad är det?","a":"Was ist das","tokens":["das","ist","Was"]},{"type":"match","pairs":[["ist","Är"],["Was","Vad"],["Hallo","Hej"],["Danke","Tack"]]},{"type":"choice","q":"ist","a":"Är","opts":["Inte","Är","Och"]},{"type":"build","q":"Vad är det?","a":"Was ist das","tokens":["das","ist","Was"]}];
       const lesson10 = [{"type":"match","pairs":[["Was","Vad"],["das","Det"],["ist","Är"],["Wie geht's?","Hur mår du?"]]},{"type":"choice","q":"Was ist das?","a":"Vad är det?","opts":["Hur mår du?","Vad är det?","Inte bra"]},{"type":"write","q":"Skriv 'är' (som i 'det är') på tyska.","a":"ist"},{"type":"build","q":"Vad är det?","a":"Was ist das","tokens":["das","ist","Was"]},{"type":"choice","q":"Was","a":"Vad","opts":["Vad","Var","Det"]},{"type":"write","q":"Skriv 'vad' på tyska.","a":"was"},{"type":"build","q":"Jag är trött.","a":"Ich bin müde","tokens":["müde","bin","Ich"]},{"type":"match","pairs":[["Was ist das?","Vad är det?"],["Und dir?","Och du?"],["Sehr gut","Mycket bra"],["Ich bin","Jag är"]]},{"type":"choice","q":"das","a":"Det","opts":["Du","Det","Bra"]},{"type":"build","q":"Vad är det?","a":"Was ist das","tokens":["das","ist","Was"]}];
       const lesson8 = [{"type":"match","pairs":[["Wie geht's?","Hur mår du?"],["Sehr gut","Mycket bra"],["Nicht gut","Inte bra"],["Und dir?","Och du?"]],"hint":"Repetera frågan och svaren."},{"type":"choice","q":"Wie geht's?","opts":["Hur mår du?","Hej då","Tack"],"a":"Hur mår du?"},{"type":"write","q":"Skriv 'bra' på tyska.","a":"gut"},{"type":"build","q":"Mycket bra.","tokens":["gut","Sehr"],"a":"Sehr gut"},{"type":"choice","q":"Und dir?","opts":["Och du?","Jag är trött","Hej"],"a":"Och du?"},{"type":"write","q":"Skriv 'inte' på tyska.","a":"nicht"},{"type":"build","q":"Inte bra.","tokens":["gut","Nicht"],"a":"Nicht gut"},{"type":"match","pairs":[["Hallo","Hej"],["Danke","Tack"],["Ich bin müde","Jag är trött"],["Und dir?","Och du?"]],"hint":"Repetera hälsningar och hur du mår."},{"type":"choice","q":"Ich bin müde.","opts":["Jag är trött","Du är trött","Jag är sjuk"],"a":"Jag är trött"},{"type":"build","q":"Hur mår du?","tokens":["geht's","Wie"],"a":"Wie geht's"}];
-      const lesson11 = [
-        {type:"match",pairs:[["der","Bestämd artikel (maskulin)"],["die","Bestämd artikel (feminin)"],["das","Bestämd artikel (neutrum)"],["Haus","Hus"]],hint:"På tyska kan 'the' vara der, die eller das. Varje substantiv har en artikel."},
-        {type:"choice",q:"das Haus",opts:["Huset","Bilen","Mjölken"],a:"Huset",hint:"das Haus betyder huset."},
-        {type:"write",q:"Skriv 'hus' på tyska.",a:"Haus",hint:"Haus = hus. Tips: börjar på H."},
-        {type:"build",q:"Huset",tokens:["Haus","das"],a:"das Haus",hint:"das + Haus = huset"},
-        {type:"choice",q:"der Mann",opts:["Mannen","Kvinnan","Huset"],a:"Mannen",hint:"der Mann = mannen."},
-        {type:"write",q:"Skriv 'man' på tyska.",a:"Mann",hint:"Mann = man. Två n i slutet."},
-        {type:"build",q:"Kvinnan",tokens:["Frau","die"],a:"die Frau",hint:"die Frau = kvinnan."},
-        {type:"match",pairs:[["der Mann","Mannen"],["die Frau","Kvinnan"],["das Haus","Huset"],["die","Bestämd artikel (feminin)"]],hint:"Lär dig varje substantiv tillsammans med sin artikel."},
-        {type:"choice",q:"die Frau",opts:["Kvinnan","Mannen","Huset"],a:"Kvinnan",hint:"die Frau = kvinnan."},
-        {type:"build",q:"Mannen",tokens:["Mann","der"],a:"der Mann",hint:"der Mann = mannen."}
-      ];
+      const lesson11 = [{"type":"match","pairs":[["Ich","Jag"],["weiß","Vet"],["nicht","Inte"],["Ich weiß nicht","Jag vet inte"]],"hint":"weiß = vet. Ich weiß nicht = jag vet inte."},{"type":"choice","q":"Ich weiß nicht.","opts":["Jag vet inte","Jag är trött","Jag är här"],"a":"Jag vet inte"},{"type":"write","q":"Skriv 'vet' (som i jag vet) på tyska.","a":"weiß","hint":"Du kan också skriva weiss."},{"type":"build","q":"Jag vet.","tokens":["weiß","Ich"],"a":"Ich weiß"},{"type":"choice","q":"Ich weiß.","opts":["Jag är här","Jag vet","Jag vet inte"],"a":"Jag vet"},{"type":"write","q":"Skriv 'inte' på tyska.","a":"nicht"},{"type":"build","q":"Jag vet inte.","tokens":["nicht","Ich","weiß"],"a":"Ich weiß nicht"},{"type":"match","pairs":[["Ich weiß","Jag vet"],["Ich weiß nicht","Jag vet inte"],["Ich bin","Jag är"],["Nicht gut","Inte bra"]]},{"type":"choice","q":"weiß","opts":["Är","Inte","Vet"],"a":"Vet"},{"type":"build","q":"Jag vet inte.","tokens":["weiß","nicht","Ich"],"a":"Ich weiß nicht"}];
       let currentLesson=1, qs=lesson1;
       const lessons=[lesson1,lesson2,lesson3,lesson4];
       if(document.getElementById("start-lesson5"))lessons.push(lesson5);
@@ -704,7 +693,7 @@ const playGerman = (() => {
         let solved=false;
         function check(a){
           if(solved)return;
-          const actual=norm(a).replace(/ü/g,"ue"), expected=norm(q.a).replace(/ü/g,"ue");
+          const actual=norm(a).replace(/ü/g,"ue").replace(/ß/g,"ss"), expected=norm(q.a).replace(/ü/g,"ue").replace(/ß/g,"ss");
           if(!actual){feedback.textContent="Skriv eller välj ett svar först.";feedback.style.color="#a16207";return;}
           if(actual===expected){done();return;}
           mistakes++;
@@ -736,7 +725,7 @@ const playGerman = (() => {
           if(currentLesson>=5)pool.push("hungrig","durstig","krank");
           if(currentLesson>=7)pool.push("nicht","und","dir","Wie","geht's");
           if(currentLesson>=9)pool.push("Was","ist","das");
-          if(currentLesson>=11)pool.push("der","die","Haus","Mann","Frau");
+          if(currentLesson>=11)pool.push("weiß");
           const extras=pool.filter(w=>!tokens.some(t=>norm(t)===norm(w)));
           for(let k=0;k<2;k++){const pos=Math.floor(Math.random()*extras.length);tokens.push(extras.splice(pos,1)[0]);}
           for(let k=tokens.length-1;k>0;k--){const pos=Math.floor(Math.random()*(k+1));[tokens[k],tokens[pos]]=[tokens[pos],tokens[k]];}
