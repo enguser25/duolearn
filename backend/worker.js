@@ -73,6 +73,17 @@ export default {async fetch(req,env) {
       h.set('Access-Control-Max-Age','600');
       return new Response(null,{status:204,headers:h});
     }
+    if(path==='/auth/resend'){
+      if(req.method!=='POST')return out(405,{error:'Method not allowed'});
+      const b=await readBody(req);
+      const email=typeof b?.email==='string'?b.email.trim():'';
+      if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return out(400,{error:'Enter a valid email address.'});
+      const r=await upstream(env,'/auth/v1/resend?redirect_to='+encodeURIComponent(ORIGIN+'/'),{method:'POST',body:{type:'signup',email}});
+      if(r.status===429)return out(429,{error:'Please wait before requesting another verification email.'});
+      if(r.status>=500)return out(503,{error:'Email service temporarily unavailable. Try again later.'});
+      // Do not leak whether an account exists or is already confirmed.
+      return out(200,{message:'If your account still needs verification, check your inbox for a new link. If you have already verified your email, try logging in.'});
+    }
     if(path==='/auth/login' || path==='/auth/signup'){
       if(req.method!=='POST')return out(405,{error:'Method not allowed'});
       const b=await readBody(req);
@@ -81,7 +92,7 @@ export default {async fetch(req,env) {
       if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<1||password.length>128)return out(400,{error:'Enter a valid email and password.'});
       const signup=path.endsWith('signup');
       if(signup&&password.length<12)return out(400,{error:'Choose a password with at least 12 characters.'});
-      const r=await upstream(env,signup?'/auth/v1/signup?redirect_to='+encodeURIComponent(ORIGIN+'/settings'):'/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
+      const r=await upstream(env,signup?'/auth/v1/signup?redirect_to='+encodeURIComponent(ORIGIN+'/'):'/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
       if(!r.ok){
         if(r.status===429)return out(429,{error:'Too many attempts. Try again later.'});
         if(r.status>=500)return out(503,{error:'Authentication temporarily unavailable.'});

@@ -12,6 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
+  <p id="verification-notice" role="status" hidden style="max-width:720px;margin:16px auto;padding:16px 20px;border:1px solid #94A3B877;border-radius:12px;background:var(--surface);color:var(--text);line-height:1.6"></p>
   <p id="account-loading" role="status" style="padding:24px;text-align:center">Loading DuoLearn…</p>
   <main id="onboarding" class="onboarding" hidden>
     <div class="panel">
@@ -193,11 +194,12 @@
         <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite" hidden></p>
         <button id="auth-submit" type="submit" value="login">Log in</button>
       </form>
+      <button id="auth-resend" type="button" class="auth-outline" style="margin-top:16px;min-height:44px">Resend verification email</button>
       <div class="auth-switch"><span id="auth-switch-label">New to DuoLearn?</span> <button id="auth-switch" type="button">Sign up</button></div>
       <p class="auth-guest-note">You can always continue learning as a guest.</p>
     </div>
   </dialog>
-  <script src="/account.js?v=2"></script>
+  <script src="/account.js?v=3"></script>
   <script src="/app.js?v=26"></script>
   <script>
 (() => {

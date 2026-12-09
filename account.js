@@ -4,6 +4,7 @@
   const status=document.getElementById('account-status');
   const dialog=document.getElementById('auth-dialog');
   const feedback=document.getElementById('auth-feedback');
+  const resend=document.getElementById('auth-resend');
   const nav=document.getElementById('bottom-nav');
   const header=document.getElementById('site-header');
   const submit=document.getElementById('auth-submit');
@@ -30,6 +31,7 @@
     chooseMode(next);
     if(!dialog.open)dialog.showModal();
     document.getElementById('account-email').focus();
+    if(confirmationNotice){feedback.textContent=confirmationNotice;feedback.hidden=false;}
   }
   document.querySelectorAll('[data-auth-open]').forEach(button=>button.addEventListener('click',()=>openAuth(button.dataset.authOpen)));
   document.getElementById('auth-close').addEventListener('click',()=>dialog.close());
@@ -44,7 +46,7 @@
   const importButton=document.getElementById('account-import');
   const retry=document.getElementById('account-retry');
   const logout=document.getElementById('account-logout');
-  const buttonList=[...form.querySelectorAll('button'),document.getElementById('auth-switch'),importButton,retry,logout];
+  const buttonList=[...form.querySelectorAll('button'),resend,document.getElementById('auth-switch'),importButton,retry,logout];
   let user=null, lessons=new Set(), pending=new Set(), busy=false, queue=Promise.resolve();
   const valid=n=>Number.isInteger(n)&&n>=1&&n<=10000;
   const tell=(message)=>{status.textContent=message;if(dialog.open){feedback.textContent=message;feedback.hidden=false;}};
@@ -95,11 +97,19 @@
   window.duolearnAccount=account;
   // Confirmation links may contain a Supabase session in the URL fragment.
   // Never store or use these tokens; confirmation is followed by explicit login.
-  let confirmed=false;
+  let confirmationNotice='';
   const fragment=new URLSearchParams(location.hash.slice(1));
-  if(fragment.has('access_token')||fragment.has('refresh_token')||fragment.has('error_description')){
-    confirmed=fragment.get('type')==='signup'&&!fragment.has('error');
-    history.replaceState(null,'',location.pathname+location.search);
+  const query=new URLSearchParams(location.search);
+  const errorCode=fragment.get('error_code')||query.get('error_code');
+  if(errorCode||fragment.has('error')||query.has('error')){
+    confirmationNotice=errorCode==='otp_expired'?'This verification link has expired or was already used. Try logging in first, or request a new link.':'Email verification could not be completed. Try logging in or request a new link.';
+  }else if(fragment.get('type')==='signup'&&fragment.has('access_token')){
+    confirmationNotice='Email confirmed! You can now log in.';
+  }
+  if(confirmationNotice||fragment.has('access_token')||fragment.has('refresh_token')||fragment.has('error_description')){
+    for(const key of ['error','error_code','error_description','access_token','refresh_token','token_hash','type'])query.delete(key);
+    const remaining=query.toString();
+    history.replaceState(null,'',location.pathname+(remaining?'?'+remaining:''));
   }
   async function init(){
     try{
@@ -111,9 +121,9 @@
         pending.forEach(n=>lessons.add(n));
         tell('Signed in. Your completed lessons are synced.');
         if(pending.size)enqueueSync();
-      }else tell(confirmed?'Email confirmed. You can now sign in.':'Continue as a guest or sign in to sync your lessons.');
+      }else tell(confirmationNotice||'Continue as a guest or sign in to sync your lessons.');
     }catch{tell('Account service unavailable. Guest learning is still available.');}
-    finally{display();document.getElementById('account-loading').hidden=true;}
+    finally{display();document.getElementById('account-loading').hidden=true;if(confirmationNotice&&!user){const notice=document.getElementById('verification-notice');notice.textContent=confirmationNotice;notice.hidden=false;}}
   }
   account.ready=init();
   async function action(fn){
@@ -135,6 +145,13 @@
       location.reload();
     });
   });
+  resend.addEventListener('click',()=>action(async()=>{
+    await account.ready;if(user)return;
+    const emailInput=document.getElementById('account-email');
+    if(!emailInput.reportValidity())return;
+    const data=await request('/auth/resend',{email:emailInput.value.trim()});
+    confirmationNotice='';tell(data.message);
+  }));
   logout.addEventListener('click',()=>action(async()=>{await queue;await request('/auth/logout',{});location.reload();}));
   retry.addEventListener('click',()=>action(async()=>{await enqueueSync();}));
   importButton.addEventListener('click',()=>action(async()=>{guestLessons().forEach(n=>{lessons.add(n);pending.add(n);});persist();window.dispatchEvent(new Event('duolearn-progress'));await enqueueSync();}));
