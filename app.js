@@ -1,3 +1,4 @@
+const {language:uiLanguage,t,meaning,prompt:localPrompt,matchHint}=window.duolearnI18n||{language:"en",t:s=>s,meaning:s=>s,prompt:s=>s,matchHint:s=>s};
 // Play only pre-generated Piper German audio from our own site.
 const playGerman = (() => {
   let activeAudio = null;
@@ -635,16 +636,16 @@ const playGerman = (() => {
           if(completedLessons.has(n)){markCompleted(n);btn.disabled=false;continue;}
           const unlocked=isUnlocked(n);
           btn.disabled=!unlocked;
-          btn.textContent=unlocked?"Start lesson":"🔒 Locked";
-          status.textContent=unlocked?"10 exercises":"Complete lesson "+(n-1)+" to unlock";
+          btn.textContent=t(unlocked?"Start lesson":"🔒 Locked");
+          status.textContent=t(unlocked?"10 exercises":"Complete lesson "+(n-1)+" to unlock");
         }
       }
-      function markCompleted(n){document.getElementById("lesson"+n+"-card").classList.add("completed");document.getElementById(n===1?"lesson-status":"lesson"+n+"-status").textContent="✓ Completed · Practice again anytime";document.getElementById(n===1?"start-lesson":"start-lesson"+n).textContent="Practice again";}
+      function markCompleted(n){document.getElementById("lesson"+n+"-card").classList.add("completed");document.getElementById(n===1?"lesson-status":"lesson"+n+"-status").textContent=t("✓ Completed · Practice again anytime");document.getElementById(n===1?"start-lesson":"start-lesson"+n).textContent=t("Practice again");}
       let i=0, mistakes=0;
       function distance(a,b){let row=Array.from({length:b.length+1},(_,k)=>k);for(let x=1;x<=a.length;x++){let next=[x];for(let y=1;y<=b.length;y++)next[y]=Math.min(next[y-1]+1,row[y]+1,row[y-1]+(a[x-1]===b[y-1]?0:1));row=next;}return row[b.length];}
       const norm=s=>s.trim().toLocaleLowerCase("de").replace(/[.!?]+$/,"").replace(/\s+/g," ");
       const speak=playGerman;
-      function button(label,fn,cls=""){const b=document.createElement("button");b.textContent=label;b.className=cls;b.onclick=fn;return b;}
+      function button(label,fn,cls=""){const b=document.createElement("button");b.textContent=t(label);b.className=cls;b.onclick=fn;return b;}
       function showHome(){lesson.hidden=true;home.hidden=false;document.getElementById("bottom-nav").hidden=false;}
       document.getElementById("exit-lesson").onclick=showHome;
       function startLesson(n){
@@ -682,30 +683,32 @@ const playGerman = (() => {
       function render(){
         window.scrollTo(0,0);
         if(i===qs.length){
-          area.innerHTML="<h2>Lesson complete! 🎉</h2><p>10 of 10 exercises completed.</p><p>Attempts to improve: "+mistakes+"</p>";
+          area.innerHTML="<h2>"+t("Lesson complete! 🎉")+"</h2><p>"+t("10 of 10 exercises completed.")+"</p><p>"+t("Attempts to improve: "+mistakes)+"</p>";
           try{if(window.duolearnAccount)window.duolearnAccount.complete(currentLesson);else localStorage.setItem("duolearn_lesson"+currentLesson+"_done","true")}catch(_){}
           completedLessons.add(currentLesson);
           refreshLessonLocks();
           celebrate();playSuccess();
           area.append(button("Back to home",showHome));return;
         }
-        const q=qs[i];area.innerHTML="<small>"+(i<10?"EXERCISE "+(i+1)+" / 10":"REVIEW "+(i-9)+" / "+(qs.length-10))+"</small><div class='progress-track'><div style='width:"+Math.floor(i/qs.length*100)+"%'></div></div><h2></h2><div class='exercise'></div><p role='status'></p>";
-        area.querySelector("h2").textContent=q.type==="match"?"Match the words":q.type==="choice"?"Choose the correct response":q.q;
+        const q=qs[i];area.innerHTML="<small>"+t(i<10?"EXERCISE "+(i+1)+" / 10":"REVIEW "+(i-9)+" / "+(qs.length-10))+"</small><div class='progress-track'><div style='width:"+Math.floor(i/qs.length*100)+"%'></div></div><h2></h2><div class='exercise'></div><p role='status'></p>";
+        area.querySelector("h2").textContent=q.type==="match"?t("Match the words"):q.type==="choice"?t("Choose the correct response"):localPrompt(q.q);
         const body=area.querySelector(".exercise"), feedback=area.querySelector("[role=status]");
-        if(q.hint){const tip=document.createElement("p");tip.className="subtitle";tip.style.margin="0 0 6px";if(q.type==="match"){tip.textContent=q.hint;body.append(tip);}else{tip.textContent=q.type==="write"?"Hint: starts with "+Array.from(q.a)[0]+".":q.type==="build"?"Hint: the sentence contains "+q.a.trim().split(/\s+/).length+" words.":"Hint: listen to the question and think about the words from earlier exercises.";tip.hidden=true;const toggle=button("Show hint",()=>{tip.hidden=!tip.hidden;toggle.textContent=tip.hidden?"Show hint":"Hide hint";toggle.setAttribute("aria-expanded",String(!tip.hidden));},"answer-choice");toggle.setAttribute("aria-expanded","false");body.append(toggle,tip);}}
+        if(q.hint){const tip=document.createElement("p");tip.className="subtitle";tip.style.margin="0 0 6px";if(q.type==="match"){tip.textContent=matchHint(q.hint);body.append(tip);}else{tip.textContent=t(q.type==="write"?"Hint: starts with "+Array.from(q.a)[0]+".":q.type==="build"?"Hint: the sentence contains "+q.a.trim().split(/\s+/).length+" words.":"Hint: listen to the question and think about the words from earlier exercises.");tip.hidden=true;const toggle=button("Show hint",()=>{tip.hidden=!tip.hidden;toggle.textContent=t(tip.hidden?"Show hint":"Hide hint");toggle.setAttribute("aria-expanded",String(!tip.hidden));},"answer-choice");toggle.setAttribute("aria-expanded","false");body.append(toggle,tip);}}
+        const germanReply=q.type==="choice"&&["Hallo!","Danke!","Tschüss!","Guten Morgen!","Vill du tacka nej?"].includes(q.q);
+        const answerLabel=s=>q.type==="choice"&&!germanReply?meaning(s):s;
         let solved=false;
         function check(a){
           if(solved)return;
           const germanKeyboard=s=>norm(s).normalize("NFC").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");
           const actual=germanKeyboard(a), expected=germanKeyboard(q.a);
-          if(!actual){feedback.textContent="Write or choose an answer first.";feedback.style.color="#a16207";return;}
+          if(!actual){feedback.textContent=t("Write or choose an answer first.");feedback.style.color="#a16207";return;}
           if(actual===expected){done();return;}
           mistakes++;
           if(q.type==="write" && expected.length>=3 && distance(actual,expected)===1){
-            feedback.textContent="Almost correct! Check your spelling and try again.";
+            feedback.textContent=t("Almost correct! Check your spelling and try again.");
             feedback.style.color="#a16207";return;
           }
-          retryLater("Not quite. Correct answer: "+q.a+". You will see this question again at the end.");
+          retryLater(t("Not quite. Correct answer: "+answerLabel(q.a)+". You will see this question again at the end."));
         }
         function retryLater(message){
           if(solved)return;solved=true;qs.push(q);
@@ -716,13 +719,13 @@ const playGerman = (() => {
         function done(){
           if(solved)return;solved=true;
           body.querySelectorAll("button,input").forEach(el=>el.disabled=true);
-          feedback.textContent="Correct! Well done!";feedback.style.color="var(--success)";
-          const germanReply = q.type==="choice" && ["Hallo!","Danke!","Tschüss!","Guten Morgen!","Vill du tacka nej?"].includes(q.q);
+          feedback.textContent=t("Correct! Well done!");feedback.style.color="var(--success)";
+          
           if(q.type==="write"||q.type==="build"||germanReply)area.append(button("🔊 Listen to the correct answer",()=>speak(q.a),"answer-choice"));
           area.append(button("Continue",()=>{i++;render()}));
         }
-        if(q.type==="write"){const input=document.createElement("input");input.placeholder="Write in German";input.setAttribute("aria-label","Your answer");body.append(input,button("Check answer",()=>check(input.value)));input.onkeydown=e=>{if(e.key==="Enter")check(input.value)};}
-        if(q.type==="choice"){const prompt=document.createElement("p");prompt.textContent=q.q;body.append(prompt);if(q.q!=="Vill du tacka nej?")body.append(button("🔊 Listen",()=>speak(q.q),"answer-choice"));q.opts.forEach(a=>body.append(button(a,()=>check(a),"answer-choice")));}
+        if(q.type==="write"){const input=document.createElement("input");input.placeholder=t("Write in German");input.setAttribute("aria-label",t("Your answer"));body.append(input,button("Check answer",()=>check(input.value)));input.onkeydown=e=>{if(e.key==="Enter")check(input.value)};}
+        if(q.type==="choice"){const prompt=document.createElement("p");prompt.textContent=q.q==="Vill du tacka nej?"?localPrompt(q.q):q.q;body.append(prompt);if(q.q!=="Vill du tacka nej?")body.append(button("🔊 Listen",()=>speak(q.q),"answer-choice"));q.opts.forEach(a=>body.append(button(answerLabel(a),()=>check(a),"answer-choice")));}
         if(q.type==="build"){
           const pool=["Hallo","Nein","Danke","Bitte","Ja"]; if(currentLesson>=2)pool.push("Morgen","Guten","Tschüss"); if(currentLesson>=3)pool.push("Ich","Du","bin","bist"); if(currentLesson>=4)pool.push("hier","da","müde","gut","sehr");
           const tokens=q.tokens.slice();
@@ -753,17 +756,17 @@ const playGerman = (() => {
             [...left,...right].forEach(b=>b.setAttribute("aria-pressed","false"));
             if(correct){
               matched.add(k);left[k].disabled=true;right[k].disabled=true;
-              feedback.textContent="Correct match!";feedback.style.color="var(--success)";
+              feedback.textContent=t("Correct match!");feedback.style.color="var(--success)";
               if(matched.size===q.pairs.length)done();
             }else{
               mistakes++;
-              feedback.textContent="Not quite. Try matching again!";
+              feedback.textContent=t("Not quite. Try matching again!");
               feedback.style.color="#a16207";
             }
           }
           for(let k=0;k<q.pairs.length;k++){
             left[k]=button(q.pairs[k][0],()=>select("left",k),"answer-choice");
-            right[k]=button(sv[q.pairs[k][1]]||q.pairs[k][1],()=>select("right",k),"answer-choice");
+            right[k]=button(meaning(q.pairs[k][1]),()=>select("right",k),"answer-choice");
             left[k].setAttribute("aria-pressed","false");right[k].setAttribute("aria-pressed","false");
           }
           for(let k=0;k<q.pairs.length;k++)grid.append(left[k],right[order[k]]);
@@ -781,7 +784,7 @@ const playGerman = (() => {
       const reviewQuizzes=[{"title":"Greetings & basics","range":"Lessons 1–4","questions":[["What does this mean?","Hallo",["Hej","Nej","Tack"],0],["Choose the German translation.","Tack",["Nein","Danke","Hallo"],1],["What does this mean?","Tschüss",["God morgon","Ja","Hej då"],2],["Choose the German translation.","God morgon",["Guten Morgen","Nein danke","Ja bitte"],0],["What does this mean?","Ja",["Nej","Ja","Hej"],1],["Choose the German translation.","Nej, tack.",["Ja bitte","Guten Morgen","Nein danke"],2],["What does this mean?","Ich bin",["Jag är","Du är","Jag är här"],0],["Choose the German translation.","Du är",["Ich bin","Du bist","Ich bin hier"],1],["What does this mean?","Ich bin hier",["Jag är trött","Du är där","Jag är här"],2],["What does this mean?","Sehr gut",["Mycket bra","Bra","Hej då"],0]]},{"title":"Feelings & questions","range":"Lessons 5–11","questions":[["What does this mean?","Ich bin hungrig",["Jag är törstig","Jag är hungrig","Du är hungrig"],1],["Choose the German translation.","Jag är törstig",["Ich bin krank","Ich bin hungrig","Ich bin durstig"],2],["What does this mean?","Du bist krank",["Du är sjuk","Jag är sjuk","Du är trött"],0],["Choose the German translation.","Jag är trött",["Ich bin krank","Ich bin müde","Du bist müde"],1],["What does this mean?","Wie geht's?",["Vad är det?","Och du?","Hur mår du?"],2],["Choose the German translation.","Inte bra",["Nicht gut","Sehr gut","Gut"],0],["What does this mean?","Und dir?",["Hur mår du?","Och du?","Vad är det?"],1],["Choose the German translation.","Vad är det?",["Wie geht's?","Und dir?","Was ist das?"],2],["What does this mean?","Ich weiß",["Jag vet","Jag vet inte","Jag är"],0],["Choose the German translation.","Jag vet inte",["Ich bin müde","Ich weiß nicht","Ich weiß"],1]]}];
       const reviewDialogue=[["Person A","Guten Morgen!","God morgon!"],["Person B","Hallo!","Hej!"],["Person A","Wie geht's?","Hur mår du?"],["Person B","Nicht gut.","Inte bra."],["Person B","Ich bin müde.","Jag är trött."],["Person B","Und dir?","Och du?"],["Person A","Ich bin hungrig.","Jag är hungrig."],["Person A","Tschüss!","Hej då!"],["Person B","Tschüss!","Hej då!"]];
 
-      const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=value;if(cls)node.className=cls;return node;};
+      const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=t(value);if(cls)node.className=cls;return node;};
       const action=(label,handler,cls)=>{const b=el("button",label,cls);b.type="button";b.onclick=handler;return b;};
       const textsList=document.getElementById("texts-list");
       const firstTextCard=el("section",undefined,"policy-card");
@@ -799,14 +802,14 @@ const playGerman = (() => {
         const row=el("div");row.style.cssText="display:flex;align-items:center;gap:12px;margin:12px 0";
         const body=el("div");body.style.flex="1";
         const phrase=el("p");phrase.style.margin="4px 0";phrase.append(el("strong",german));
-        const translation=el("p",swedish,"subtitle");translation.hidden=true;translations.push(translation);
+        const translation=el("p",meaning(swedish),"subtitle");translation.hidden=true;translations.push(translation);
         body.append(el("small",speaker),phrase,translation);
-        const audio=action("🔊",()=>playGerman(german),"answer-choice");audio.style.cssText="width:auto;min-width:44px";audio.setAttribute("aria-label","Listen to line "+(index+1));
+        const audio=action("🔊",()=>playGerman(german),"answer-choice");audio.style.cssText="width:auto;min-width:44px";audio.setAttribute("aria-label",t("Listen to line "+(index+1)));
         row.append(body,audio);secondDialog.append(row);
       });
       const translationButton=action("Show translation",()=>{
         const show=translationButton.getAttribute("aria-expanded")!=="true";
-        translations.forEach(p=>p.hidden=!show);translationButton.setAttribute("aria-expanded",String(show));translationButton.textContent=show?"Hide translation":"Show translation";
+        translations.forEach(p=>p.hidden=!show);translationButton.setAttribute("aria-expanded",String(show));translationButton.textContent=t(show?"Hide translation":"Show translation");
       },"answer-choice");
       translationButton.setAttribute("aria-expanded","false");secondDialog.append(translationButton);
       document.getElementById("texts-panel").append(secondDialog);
@@ -827,14 +830,16 @@ const playGerman = (() => {
         if(questionIndex===activeQuiz.questions.length){
           quizDetail.append(el("h2","Quiz complete!"),el("p","Your score: "+score+" / "+activeQuiz.questions.length),action("Try again",()=>startQuiz(activeQuiz)),action("Back to quizzes",showQuizList,"answer-choice"));return;
         }
-        const [prompt,question,options,correct]=activeQuiz.questions[questionIndex];
+        const [prompt,rawQuestion,rawOptions,correct]=activeQuiz.questions[questionIndex];
+        const toGerman=prompt==="Choose the German translation.";
+        const question=toGerman?meaning(rawQuestion):rawQuestion,options=toGerman?rawOptions:rawOptions.map(meaning);
         quizDetail.append(el("p","Question "+(questionIndex+1)+" / "+activeQuiz.questions.length,"subtitle"),el("p",prompt),el("h2",question));
         const feedback=el("p");feedback.setAttribute("role","status");
         const buttons=options.map((option,index)=>action(option,()=>{
           if(buttons.some(b=>b.disabled))return;
           buttons.forEach(b=>b.disabled=true);
           const right=index===correct;if(right)score++;
-          feedback.textContent=right?"Correct!":"Not quite. Correct answer: "+options[correct];
+          feedback.textContent=t(right?"Correct!":"Not quite. Correct answer: "+options[correct]);
           feedback.style.color=right?"var(--success)":"var(--error)";
           buttons[correct].style.borderColor="var(--success)";
           if(!right)buttons[index].style.borderColor="var(--error)";
@@ -847,11 +852,11 @@ const playGerman = (() => {
       document.getElementById("close-dialog").onclick=()=>showDialog(false);
       const dialogLines=["Hallo!","Hallo!","Wie geht's?","Gut, danke!","Und dir?","Sehr gut!","Tschüss!","Tschüss!"];
       document.querySelectorAll(".dialog-audio").forEach(btn=>btn.onclick=()=>playGerman(dialogLines[Number(btn.dataset.line)]));
-      document.getElementById("dialog-translate").onclick=()=>{const btn=document.getElementById("dialog-translate");const show=btn.getAttribute("aria-expanded")!=="true";document.querySelectorAll(".dialog-translation").forEach(p=>p.hidden=!show);btn.setAttribute("aria-expanded",String(show));btn.textContent=show?"Hide translation":"Show translation";};
+      document.getElementById("dialog-translate").onclick=()=>{const btn=document.getElementById("dialog-translate");const show=btn.getAttribute("aria-expanded")!=="true";document.querySelectorAll(".dialog-translation").forEach(p=>p.hidden=!show);btn.setAttribute("aria-expanded",String(show));btn.textContent=t(show?"Hide translation":"Show translation");};
       const flashSections=[{title:"Section 1",cards:[["Hallo","Hej"],["Ja","Ja"],["Nein","Nej"],["Danke","Tack"],["Bitte","Snälla / varsågod"],["Tschüss","Hej då"],["Guten","God (i Guten Morgen)"],["Morgen","Morgon"],["ich","Jag"],["du","Du"],["bin","Är (jag)"],["bist","Är (du)"],["hier","Här"],["da","Där"],["müde","Trött"],["gut","Bra"],["sehr","Mycket"],["hungrig","Hungrig"],["durstig","Törstig"],["krank","Sjuk"],["Wie geht's?","Hur mår du?"],["nicht","Inte"],["und","Och"],["Und dir?","Och du?"],["Nicht gut","Inte bra"]]}];
       let cards=flashSections[0].cards;
       const sectionPicker=document.getElementById("flash-section");
-      flashSections.forEach((section,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=section.title+" · "+section.cards.length+" words";sectionPicker.append(option);});
+      flashSections.forEach((section,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=t(section.title+" · "+section.cards.length+" words");sectionPicker.append(option);});
       const lessonPicker=document.getElementById("flash-lesson");
       const extraCards=[["Was","Vad"],["ist","Är"],["das","Det"],["Was ist das?","Vad är det?"],["weiß","Vet"],["Ich weiß","Jag vet"],["Ich weiß nicht","Jag vet inte"]];
       const cardIndexByWord=new Map([...flashSections[0].cards,...extraCards].map(card=>[card[0].toLowerCase(),card]));
@@ -871,8 +876,8 @@ const playGerman = (() => {
       const lessonCards=lessonWords.map(words=>words.map(word=>cardIndexByWord.get(word.toLowerCase())).filter(Boolean));
       function populateLessons(){
         lessonPicker.replaceChildren();
-        const all=document.createElement("option");all.value="all";all.textContent="Section overview · "+flashSections[0].cards.length+" words";lessonPicker.append(all);
-        lessonCards.forEach((list,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="Lesson "+(index+1)+" · "+list.length+" words";lessonPicker.append(option);});
+        const all=document.createElement("option");all.value="all";all.textContent=t("Section overview · "+flashSections[0].cards.length+" words");lessonPicker.append(all);
+        lessonCards.forEach((list,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=t("Lesson "+(index+1)+" · "+list.length+" words");lessonPicker.append(option);});
         lessonPicker.value="all";
       }
       function selectCards(){
@@ -885,8 +890,8 @@ const playGerman = (() => {
       let cardIndex=0, flipped=false;
       function drawCard(){
         document.getElementById("flash-count").textContent=(cardIndex+1)+" / "+cards.length;
-        document.getElementById("flash-word").textContent=cards[cardIndex][flipped?1:0];
-        document.getElementById("flash-label").textContent=flipped?"Swedish · Tap to flip":"German · Tap to reveal the meaning";
+        document.getElementById("flash-word").textContent=flipped?meaning(cards[cardIndex][1]):cards[cardIndex][0];
+        document.getElementById("flash-label").textContent=t(flipped?(uiLanguage==="sv"?"Swedish · Tap to flip":"English · Tap to flip"):"German · Tap to reveal the meaning");
       }
       document.getElementById("flash-face").onclick=()=>{flipped=!flipped;drawCard();};
       document.getElementById("flash-prev").onclick=()=>{cardIndex=(cardIndex+cards.length-1)%cards.length;flipped=false;drawCard();};
@@ -894,7 +899,7 @@ const playGerman = (() => {
       document.getElementById("flash-audio").onclick=()=>playGerman(cards[cardIndex][0]);
       drawCard();
       const achievements=document.getElementById("settings-achievements");
-      document.getElementById("open-achievements").onclick=()=>{let unlocked=false;try{unlocked=window.duolearnAccount ? window.duolearnAccount.hasLesson(1) : localStorage.getItem("duolearn_lesson1_done")==="true";}catch(_){} document.getElementById("first-lesson-icon").style.filter=unlocked?"none":"grayscale(1)";document.getElementById("first-lesson-achievement-status").textContent=unlocked?"Unlocked ✓":"Locked · Complete lesson 1";let count=0;try{for(let n=1;n<=10;n++){if(window.duolearnAccount ? window.duolearnAccount.hasLesson(n) : localStorage.getItem("duolearn_lesson"+n+"_done")==="true")count++;}}catch(_){} for(const n of [5,10]){document.getElementById("achievement-"+n+"-icon").style.filter=count>=n?"none":"grayscale(1)";document.getElementById("achievement-"+n+"-status").textContent=count>=n?"Unlocked ✓":"Locked · "+count+"/"+n+" lessons";}page.hidden=true;achievements.hidden=false;window.scrollTo(0,0);};
+      document.getElementById("open-achievements").onclick=()=>{let unlocked=false;try{unlocked=window.duolearnAccount ? window.duolearnAccount.hasLesson(1) : localStorage.getItem("duolearn_lesson1_done")==="true";}catch(_){} document.getElementById("first-lesson-icon").style.filter=unlocked?"none":"grayscale(1)";document.getElementById("first-lesson-achievement-status").textContent=t(unlocked?"Unlocked ✓":"Locked · Complete lesson 1");let count=0;try{for(let n=1;n<=10;n++){if(window.duolearnAccount ? window.duolearnAccount.hasLesson(n) : localStorage.getItem("duolearn_lesson"+n+"_done")==="true")count++;}}catch(_){} for(const n of [5,10]){document.getElementById("achievement-"+n+"-icon").style.filter=count>=n?"none":"grayscale(1)";document.getElementById("achievement-"+n+"-status").textContent=t(count>=n?"Unlocked ✓":"Locked · "+count+"/"+n+" lessons");}page.hidden=true;achievements.hidden=false;window.scrollTo(0,0);};
       document.getElementById("back-achievements").onclick=()=>{achievements.hidden=true;page.hidden=false;window.scrollTo(0,0);};
       document.getElementById("open-policies").onclick=()=>{page.hidden=true;document.getElementById("settings-policy").hidden=false;window.scrollTo(0,0);};
       document.getElementById("back-settings").onclick=()=>{document.getElementById("settings-policy").hidden=true;page.hidden=false;window.scrollTo(0,0);};
@@ -909,7 +914,7 @@ const playGerman = (() => {
         quizPanel.hidden=key!=="quiz";
         if(key==="quiz")showQuizList();
         home.hidden=key!=="home";page.hidden=key==="home";
-        if(key!=="home"){document.getElementById("tab-heading").textContent=tabs[key][0];document.getElementById("tab-description").textContent=tabs[key][1];}
+        if(key!=="home"){document.getElementById("tab-heading").textContent=t(tabs[key][0]);document.getElementById("tab-description").textContent=t(tabs[key][1]);}
         nav.querySelectorAll("button").forEach(b=>b.removeAttribute("aria-current"));
         button.setAttribute("aria-current","page");window.scrollTo(0,0);
       }));
