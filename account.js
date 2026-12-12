@@ -53,7 +53,7 @@
   const tell=(message)=>{status.textContent=t(message);if(dialog.open){feedback.textContent=t(message);feedback.hidden=false;}};
   const pendingKey=()=>user?'duolearn_pending_'+user.id:null;
   function persist(){try{const key=pendingKey();if(key)localStorage.setItem(key,JSON.stringify([...pending]));}catch{}}
-  function guestLessons(){const a=[];try{for(let n=1;n<=11;n++)if(localStorage.getItem('duolearn_lesson'+n+'_done')==='true')a.push(n);}catch{}return a;}
+  function guestLessons(){const a=[];try{for(let n=1;n<=13;n++)if(localStorage.getItem('duolearn_lesson'+n+'_done')==='true')a.push(n);}catch{}return a;}
   async function request(path,body) {
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),10000);
