@@ -32,6 +32,13 @@
 #flash-section option, #flash-lesson option { background:var(--surface); color:var(--text); }
   #onboarding-language {min-height:72px;font-size:20px;margin-top:24px;}
 #language-onboarding:not([hidden]) ~ #onboarding {display:none!important;}
+.language-options{display:grid;gap:10px;margin-top:16px}
+.language-options button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:12px 16px;border:1.5px solid color-mix(in srgb,var(--text) 18%,transparent);border-radius:14px;background:var(--surface);color:var(--text);font:inherit;font-weight:700;text-align:left;cursor:pointer;box-shadow:none}
+.language-options button:hover,.language-options button[aria-pressed="true"]{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,var(--surface))}
+.language-options button:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.language-code{display:grid;place-items:center;width:36px;height:30px;border-radius:8px;background:color-mix(in srgb,var(--primary) 20%,var(--surface));font-size:12px;letter-spacing:1px}
+.language-check{margin-left:auto;visibility:hidden;color:var(--text)}
+.language-options button[aria-pressed="true"] .language-check{visibility:visible}
 </style>
 </head>
 <body>
@@ -157,7 +164,7 @@
       <button id="flash-face" class="flashcard-face" type="button"><strong id="flash-word"></strong><small id="flash-label"></small></button>
       <button id="flash-audio" type="button" class="answer-choice">🔊 Listen in German</button>
       <div class="flash-actions"><button id="flash-prev" type="button" class="answer-choice">← Previous</button><button id="flash-next" type="button">Next →</button></div>
-      </div><div id="settings-options" hidden><section class="policy-card" aria-labelledby="language-heading"><h2 id="language-heading">🌐 <span>Language</span></h2><p>Choose the language for DuoLearn and exercise translations.</p><select id="language-select" aria-labelledby="language-heading" class="answer-choice" style="display:block;width:100%;min-height:54px;padding:12px 16px;border:1.5px solid var(--primary);border-radius:14px;background:var(--surface);color:var(--text);font:inherit;font-weight:700"><option value="sv">🇸🇪 Svenska</option><option value="en">🇬🇧 English</option></select><p id="language-error" role="status" hidden>Language could not be saved.</p></section><section class="policy-card account-card" aria-labelledby="account-heading">
+      </div><div id="settings-options" hidden><section class="policy-card" aria-labelledby="language-heading"><h2 id="language-heading">🌐 <span>Language</span></h2><p>Choose the language for DuoLearn and exercise translations.</p><div id="language-select" class="language-options" role="group" aria-labelledby="language-heading"><button type="button" data-language="sv" aria-pressed="false"><span class="language-code">SE</span><span>Svenska</span><span class="language-check" aria-hidden="true">✓</span></button><button type="button" data-language="en" aria-pressed="false"><span class="language-code">EN</span><span>English</span><span class="language-check" aria-hidden="true">✓</span></button></div><p id="language-error" role="status" hidden>Language could not be saved.</p></section><section class="policy-card account-card" aria-labelledby="account-heading">
         <h2 id="account-heading">👤 Account</h2>
         <p id="account-status" role="status" aria-live="polite">Checking your account…</p>
         <div id="settings-guest" class="account-settings-actions" hidden>
@@ -308,10 +315,14 @@
     document.getElementById("language-continue").addEventListener("click",()=>{try{localStorage.setItem("duolearn_language",onboardingPicker.value);location.reload();}catch{screen.hidden=true;}});
   }
   const picker=document.getElementById("language-select");
-  if(picker){picker.value=language;picker.addEventListener("change",()=>{
-    if(!["sv","en"].includes(picker.value))return;
-    try{localStorage.setItem("duolearn_language",picker.value);location.reload();}
-    catch{picker.value=language;document.getElementById("language-error").hidden=false;}
+  if(picker){picker.querySelectorAll("button[data-language]").forEach(button=>{
+    button.setAttribute("aria-pressed",String(button.dataset.language===language));
+    button.addEventListener("click",()=>{
+      const next=button.dataset.language;
+      if(next===language||!["sv","en"].includes(next))return;
+      try{localStorage.setItem("duolearn_language",next);location.reload();}
+      catch{document.getElementById("language-error").hidden=false;}
+    });
   });}
 })();
 
