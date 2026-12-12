@@ -1,4 +1,5 @@
 (() => {
+  const {t,accountMessage}=window.duolearnI18n||{t:s=>s,accountMessage:s=>s};
   const API='https://api.duolearn.org';
   const form=document.getElementById('account-form');
   const status=document.getElementById('account-status');
@@ -13,16 +14,16 @@
   function chooseMode(next){
     mode=next==='signup'?'signup':'login';
     const signup=mode==='signup';
-    document.getElementById('auth-title').textContent=signup?'Create your account':'Welcome back!';
-    document.getElementById('auth-intro').textContent=signup?'Save your lessons and learn across devices.':'Sign in to pick up where you left off.';
-    submit.textContent=signup?'Create account':'Log in';
+    document.getElementById('auth-title').textContent=t(signup?'Create your account':'Welcome back!');
+    document.getElementById('auth-intro').textContent=t(signup?'Save your lessons and learn across devices.':'Sign in to pick up where you left off.');
+    submit.textContent=t(signup?'Create account':'Log in');
     submit.value=mode;
     passwordInput.autocomplete=signup?'new-password':'current-password';
     passwordInput.minLength=signup?12:1;
     passwordInput.value='';
     document.getElementById('auth-password-hint').hidden=!signup;
-    document.getElementById('auth-switch-label').textContent=signup?'Already have an account?':'New to DuoLearn?';
-    document.getElementById('auth-switch').textContent=signup?'Log in':'Sign up';
+    document.getElementById('auth-switch-label').textContent=t(signup?'Already have an account?':'New to DuoLearn?');
+    document.getElementById('auth-switch').textContent=t(signup?'Log in':'Sign up');
     feedback.hidden=true;
     feedback.textContent='';
   }
@@ -31,7 +32,7 @@
     chooseMode(next);
     if(!dialog.open)dialog.showModal();
     document.getElementById('account-email').focus();
-    if(confirmationNotice){feedback.textContent=confirmationNotice;feedback.hidden=false;}
+    if(confirmationNotice){feedback.textContent=t(confirmationNotice);feedback.hidden=false;}
   }
   document.querySelectorAll('[data-auth-open]').forEach(button=>button.addEventListener('click',()=>openAuth(button.dataset.authOpen)));
   document.getElementById('auth-close').addEventListener('click',()=>dialog.close());
@@ -49,7 +50,7 @@
   const buttonList=[...form.querySelectorAll('button'),resend,document.getElementById('auth-switch'),importButton,retry,logout];
   let user=null, lessons=new Set(), pending=new Set(), busy=false, queue=Promise.resolve();
   const valid=n=>Number.isInteger(n)&&n>=1&&n<=10000;
-  const tell=(message)=>{status.textContent=message;if(dialog.open){feedback.textContent=message;feedback.hidden=false;}};
+  const tell=(message)=>{status.textContent=t(message);if(dialog.open){feedback.textContent=t(message);feedback.hidden=false;}};
   const pendingKey=()=>user?'duolearn_pending_'+user.id:null;
   function persist(){try{const key=pendingKey();if(key)localStorage.setItem(key,JSON.stringify([...pending]));}catch{}}
   function guestLessons(){const a=[];try{for(let n=1;n<=11;n++)if(localStorage.getItem('duolearn_lesson'+n+'_done')==='true')a.push(n);}catch{}return a;}
@@ -123,12 +124,12 @@
         if(pending.size)enqueueSync();
       }else tell(confirmationNotice||'Continue as a guest or sign in to sync your lessons.');
     }catch{tell('Account service unavailable. Guest learning is still available.');}
-    finally{display();document.getElementById('account-loading').hidden=true;if(confirmationNotice&&!user){const notice=document.getElementById('verification-notice');notice.textContent=confirmationNotice;notice.hidden=false;}}
+    finally{display();document.getElementById('account-loading').hidden=true;if(confirmationNotice&&!user){const notice=document.getElementById('verification-notice');notice.textContent=t(confirmationNotice);notice.hidden=false;}}
   }
   account.ready=init();
   async function action(fn){
     if(busy)return;busy=true;buttonList.forEach(b=>b.disabled=true);
-    try{await fn();}catch(e){tell(e.name==='AbortError'?'Connection timed out. Try again.':e.message||'Something went wrong.');}
+    try{await fn();}catch(e){tell(accountMessage(e.name==='AbortError'?'Connection timed out. Try again.':e.message||'Something went wrong.'));}
     finally{busy=false;buttonList.forEach(b=>b.disabled=false);}
   }
   form.addEventListener('submit',e=>{
@@ -141,7 +142,7 @@
       const pwd=document.getElementById('account-password');
       const password=pwd.value;pwd.value='';
       const data=await request(signup?'/auth/signup':'/auth/login',{email,password});
-      if(signup){tell(data.message);return;}
+      if(signup){tell(accountMessage(data.message,'Kontot har skapats. Du kan nu försöka logga in.'));return;}
       location.reload();
     });
   });
@@ -150,7 +151,7 @@
     const emailInput=document.getElementById('account-email');
     if(!emailInput.reportValidity())return;
     const data=await request('/auth/resend',{email:emailInput.value.trim()});
-    confirmationNotice='';tell(data.message);
+    confirmationNotice='';tell(accountMessage(data.message,'Om adressen är registrerad har ett nytt verifieringsmejl begärts.'));
   }));
   logout.addEventListener('click',()=>action(async()=>{await queue;await request('/auth/logout',{});location.reload();}));
   retry.addEventListener('click',()=>action(async()=>{await enqueueSync();}));
