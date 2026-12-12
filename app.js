@@ -784,8 +784,8 @@ const playGerman = (() => {
 (() => {
       const nav=document.getElementById("bottom-nav"), home=document.getElementById("home"), page=document.getElementById("tab-page");
       const tabs={texts:["Texts","Read short dialogues using words you have already practiced."],quiz:["Quiz","Review words and phrases from your lessons."],flashcards:["Flashcards","Choose a section and try to remember the meaning before flipping the card."],settings:["Settings","Manage your settings and learn about privacy."]};
-      const showDialog=open=>{document.getElementById("texts-list").hidden=!!open;document.getElementById("dialog-detail").hidden=open!==true;const second=document.getElementById("dialog-detail-2");if(second)second.hidden=open!==2;};
-      const reviewQuizzes=[{"title":"Greetings & basics","range":"Lessons 1–4","questions":[["What does this mean?","Hallo",["Hej","Nej","Tack"],0],["Choose the German translation.","Tack",["Nein","Danke","Hallo"],1],["What does this mean?","Tschüss",["God morgon","Ja","Hej då"],2],["Choose the German translation.","God morgon",["Guten Morgen","Nein danke","Ja bitte"],0],["What does this mean?","Ja",["Nej","Ja","Hej"],1],["Choose the German translation.","Nej, tack.",["Ja bitte","Guten Morgen","Nein danke"],2],["What does this mean?","Ich bin",["Jag är","Du är","Jag är här"],0],["Choose the German translation.","Du är",["Ich bin","Du bist","Ich bin hier"],1],["What does this mean?","Ich bin hier",["Jag är trött","Du är där","Jag är här"],2],["What does this mean?","Sehr gut",["Mycket bra","Bra","Hej då"],0]]},{"title":"Feelings & questions","range":"Lessons 5–11","questions":[["What does this mean?","Ich bin hungrig",["Jag är törstig","Jag är hungrig","Du är hungrig"],1],["Choose the German translation.","Jag är törstig",["Ich bin krank","Ich bin hungrig","Ich bin durstig"],2],["What does this mean?","Du bist krank",["Du är sjuk","Jag är sjuk","Du är trött"],0],["Choose the German translation.","Jag är trött",["Ich bin krank","Ich bin müde","Du bist müde"],1],["What does this mean?","Wie geht's?",["Vad är det?","Och du?","Hur mår du?"],2],["Choose the German translation.","Inte bra",["Nicht gut","Sehr gut","Gut"],0],["What does this mean?","Und dir?",["Hur mår du?","Och du?","Vad är det?"],1],["Choose the German translation.","Vad är det?",["Wie geht's?","Und dir?","Was ist das?"],2],["What does this mean?","Ich weiß",["Jag vet","Jag vet inte","Jag är"],0],["Choose the German translation.","Jag vet inte",["Ich bin müde","Ich weiß nicht","Ich weiß"],1]]}];
+      const showDialog=open=>{document.getElementById("texts-list").hidden=!!open;document.getElementById("dialog-detail").hidden=open!==true;const second=document.getElementById("dialog-detail-2");if(second)second.hidden=open!==2;const third=document.getElementById("dialog-detail-3");if(third)third.hidden=open!==3;};
+      const reviewQuizzes=[{"title":"Greetings & basics","range":"Lessons 1–4","questions":[["What does this mean?","Hallo",["Hej","Nej","Tack"],0],["Choose the German translation.","Tack",["Nein","Danke","Hallo"],1],["What does this mean?","Tschüss",["God morgon","Ja","Hej då"],2],["Choose the German translation.","God morgon",["Guten Morgen","Nein danke","Ja bitte"],0],["What does this mean?","Ja",["Nej","Ja","Hej"],1],["Choose the German translation.","Nej, tack.",["Ja bitte","Guten Morgen","Nein danke"],2],["What does this mean?","Ich bin",["Jag är","Du är","Jag är här"],0],["Choose the German translation.","Du är",["Ich bin","Du bist","Ich bin hier"],1],["What does this mean?","Ich bin hier",["Jag är trött","Du är där","Jag är här"],2],["What does this mean?","Sehr gut",["Mycket bra","Bra","Hej då"],0]]},{"title":"Feelings & questions","range":"Lessons 5–11","questions":[["What does this mean?","Ich bin hungrig",["Jag är törstig","Jag är hungrig","Du är hungrig"],1],["Choose the German translation.","Jag är törstig",["Ich bin krank","Ich bin hungrig","Ich bin durstig"],2],["What does this mean?","Du bist krank",["Du är sjuk","Jag är sjuk","Du är trött"],0],["Choose the German translation.","Jag är trött",["Ich bin krank","Ich bin müde","Du bist müde"],1],["What does this mean?","Wie geht's?",["Vad är det?","Och du?","Hur mår du?"],2],["Choose the German translation.","Inte bra",["Nicht gut","Sehr gut","Gut"],0],["What does this mean?","Und dir?",["Hur mår du?","Och du?","Vad är det?"],1],["Choose the German translation.","Vad är det?",["Wie geht's?","Und dir?","Was ist das?"],2],["What does this mean?","Ich weiß",["Jag vet","Jag vet inte","Jag är"],0],["Choose the German translation.","Jag vet inte",["Ich bin müde","Ich weiß nicht","Ich weiß"],1]]},{"title":"Questions & answers","range":"Lessons 7–13","questions":[["What does this mean?","Wo",["Vad","Var","Här"],1],["Choose the German translation.","Han",["Er","Sie","Ich"],0],["What does this mean?","Sie",["Du","Han","Hon"],2],["Choose the German translation.","Var är du?",["Was ist das?","Wo bist du?","Wie geht's?"],1],["What does this mean?","Er ist hier",["Han är här","Hon är här","Han är där"],0],["Choose the German translation.","Hon är där",["Er ist da","Sie ist hier","Sie ist da"],2],["What does this mean?","Ich weiß nicht",["Jag vet","Jag vet inte","Jag är trött"],1],["Choose the German translation.","Vad är det?",["Was ist das?","Und dir?","Wo bist du?"],0],["What does this mean?","Nicht gut",["Mycket bra","Bra","Inte bra"],2],["Choose the German translation.","Hon är här",["Er ist hier","Sie ist hier","Sie ist da"],1]]}];
       const reviewDialogue=[["Person A","Guten Morgen!","God morgon!"],["Person B","Hallo!","Hej!"],["Person A","Wie geht's?","Hur mår du?"],["Person B","Nicht gut.","Inte bra."],["Person B","Ich bin müde.","Jag är trött."],["Person B","Und dir?","Och du?"],["Person A","Ich bin hungrig.","Jag är hungrig."],["Person A","Tschüss!","Hej då!"],["Person B","Tschüss!","Hej då!"]];
 
       const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=t(value);if(cls)node.className=cls;return node;};
@@ -817,6 +817,29 @@ const playGerman = (() => {
       },"answer-choice");
       translationButton.setAttribute("aria-expanded","false");secondDialog.append(translationButton);
       document.getElementById("texts-panel").append(secondDialog);
+      const thirdDialogue=[["Person A","Hallo!","Hej!"],["Person B","Guten Morgen!","God morgon!"],["Person A","Was ist das?","Vad är det?"],["Person B","Ich weiß nicht.","Jag vet inte."],["Person A","Wie geht's?","Hur mår du?"],["Person B","Sehr gut!","Mycket bra!"],["Person B","Und dir?","Och du?"],["Person A","Gut, danke.","Bra, tack."],["Person B","Tschüss!","Hej då!"],["Person A","Tschüss!","Hej då!"]];
+      const thirdTextCard=el("section",undefined,"policy-card");
+      thirdTextCard.append(el("small","SECTION 1 · PRE-A1"),el("h2","Was ist das?"),el("p","Dialogue · "+thirdDialogue.length+" lines","subtitle"),action("Read the dialogue →",()=>showDialog(3)));
+      textsList.append(thirdTextCard);
+      const thirdDialog=el("section",undefined,"policy-card");
+      thirdDialog.id="dialog-detail-3";thirdDialog.hidden=true;
+      thirdDialog.append(action("← Back to texts",()=>showDialog(0),"skip"),el("small","SECTION 1 · TEXT 3 · PRE-A1"),el("h2","Was ist das?"),el("p","Words from lessons 1–11","subtitle"));
+      const thirdTranslations=[];
+      thirdDialogue.forEach(([speaker,german,swedish],index)=>{
+        const row=el("div");row.style.cssText="display:flex;align-items:center;gap:12px;margin:12px 0";
+        const body=el("div");body.style.flex="1";
+        const phrase=el("p");phrase.style.margin="4px 0";phrase.append(el("strong",german));
+        const translation=el("p",meaning(swedish),"subtitle");translation.hidden=true;thirdTranslations.push(translation);
+        body.append(el("small",speaker),phrase,translation);
+        const audio=action("🔊",()=>playGerman(german),"answer-choice");audio.style.cssText="width:auto;min-width:44px";audio.setAttribute("aria-label",t("Listen to line "+(index+1)));
+        row.append(body,audio);thirdDialog.append(row);
+      });
+      const thirdTranslationButton=action("Show translation",()=>{
+        const show=thirdTranslationButton.getAttribute("aria-expanded")!=="true";
+        thirdTranslations.forEach(p=>p.hidden=!show);thirdTranslationButton.setAttribute("aria-expanded",String(show));thirdTranslationButton.textContent=t(show?"Hide translation":"Show translation");
+      },"answer-choice");
+      thirdTranslationButton.setAttribute("aria-expanded","false");thirdDialog.append(thirdTranslationButton);
+      document.getElementById("texts-panel").append(thirdDialog);
       const quizPanel=el("div");quizPanel.id="quiz-panel";quizPanel.hidden=true;
       document.getElementById("texts-panel").after(quizPanel);
       const quizList=el("div"),quizDetail=el("section",undefined,"policy-card");
@@ -863,6 +886,10 @@ const playGerman = (() => {
       flashSections.forEach((section,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=t(section.title+" · "+section.cards.length+" words");sectionPicker.append(option);});
       const lessonPicker=document.getElementById("flash-lesson");
       const extraCards=[["Was","Vad"],["ist","Är"],["das","Det"],["Was ist das?","Vad är det?"],["weiß","Vet"],["Ich weiß","Jag vet"],["Ich weiß nicht","Jag vet inte"],["Wo","Var"],["Er","Han"],["Sie","Hon"],["Wo bist du?","Var är du?"]];
+      const newCards=[["Er ist hier","Han är här"],["Er ist da","Han är där"],["Sie ist hier","Hon är här"],["Sie ist da","Hon är där"]];
+      extraCards.push(...newCards);
+      for(const card of extraCards){if(!flashSections[0].cards.some(c=>c[0].toLowerCase()===card[0].toLowerCase()))flashSections[0].cards.push(card);}
+      sectionPicker.options[0].textContent=t("Section 1 · "+flashSections[0].cards.length+" words");
       const cardIndexByWord=new Map([...flashSections[0].cards,...extraCards].map(card=>[card[0].toLowerCase(),card]));
       const lessonWords=[
         ["Hallo","Ja","Nein","Danke","Bitte"],
@@ -876,8 +903,8 @@ const playGerman = (() => {
         ["Was","ist","das","Was ist das?","Hallo","Danke"],
         ["Was","ist","das","Was ist das?","Wie geht's?","Und dir?","gut","sehr","ich","bin","müde"],
         ["ich","weiß","nicht","Ich weiß","Ich weiß nicht"],
-["Wo","Er","Sie","ist","hier","da","Wo bist du?"],
-["Wo","Er","Sie","ist","hier","da","Wo bist du?"]
+["Wo","Er","Sie","ist","hier","da","Wo bist du?","Er ist hier","Er ist da","Sie ist hier","Sie ist da"],
+["Wo","Er","Sie","ist","hier","da","Wo bist du?","Er ist hier","Er ist da","Sie ist hier","Sie ist da"]
       ];
       const lessonCards=lessonWords.map(words=>words.map(word=>cardIndexByWord.get(word.toLowerCase())).filter(Boolean));
       function populateLessons(){
