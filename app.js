@@ -776,8 +776,73 @@ const playGerman = (() => {
 
 (() => {
       const nav=document.getElementById("bottom-nav"), home=document.getElementById("home"), page=document.getElementById("tab-page");
-      const tabs={texts:["Texts","Read short dialogues using words you have already practiced."],quiz:["Quiz","Knowledge checks are coming soon."],flashcards:["Flashcards","Choose a section and try to remember the meaning before flipping the card."],settings:["Settings","Manage your settings and learn about privacy."]};
-      const showDialog=open=>{document.getElementById("texts-list").hidden=open;document.getElementById("dialog-detail").hidden=!open;};
+      const tabs={texts:["Texts","Read short dialogues using words you have already practiced."],quiz:["Quiz","Review words and phrases from your lessons."],flashcards:["Flashcards","Choose a section and try to remember the meaning before flipping the card."],settings:["Settings","Manage your settings and learn about privacy."]};
+      const showDialog=open=>{document.getElementById("texts-list").hidden=!!open;document.getElementById("dialog-detail").hidden=open!==true;const second=document.getElementById("dialog-detail-2");if(second)second.hidden=open!==2;};
+      const reviewQuizzes=[{"title":"Greetings & basics","range":"Lessons 1–4","questions":[["What does this mean?","Hallo",["Hej","Nej","Tack"],0],["Choose the German translation.","Tack",["Nein","Danke","Hallo"],1],["What does this mean?","Tschüss",["God morgon","Ja","Hej då"],2],["Choose the German translation.","God morgon",["Guten Morgen","Nein danke","Ja bitte"],0],["What does this mean?","Ja",["Nej","Ja","Hej"],1],["Choose the German translation.","Nej, tack.",["Ja bitte","Guten Morgen","Nein danke"],2],["What does this mean?","Ich bin",["Jag är","Du är","Jag är här"],0],["Choose the German translation.","Du är",["Ich bin","Du bist","Ich bin hier"],1],["What does this mean?","Ich bin hier",["Jag är trött","Du är där","Jag är här"],2],["What does this mean?","Sehr gut",["Mycket bra","Bra","Hej då"],0]]},{"title":"Feelings & questions","range":"Lessons 5–11","questions":[["What does this mean?","Ich bin hungrig",["Jag är törstig","Jag är hungrig","Du är hungrig"],1],["Choose the German translation.","Jag är törstig",["Ich bin krank","Ich bin hungrig","Ich bin durstig"],2],["What does this mean?","Du bist krank",["Du är sjuk","Jag är sjuk","Du är trött"],0],["Choose the German translation.","Jag är trött",["Ich bin krank","Ich bin müde","Du bist müde"],1],["What does this mean?","Wie geht's?",["Vad är det?","Och du?","Hur mår du?"],2],["Choose the German translation.","Inte bra",["Nicht gut","Sehr gut","Gut"],0],["What does this mean?","Und dir?",["Hur mår du?","Och du?","Vad är det?"],1],["Choose the German translation.","Vad är det?",["Wie geht's?","Und dir?","Was ist das?"],2],["What does this mean?","Ich weiß",["Jag vet","Jag vet inte","Jag är"],0],["Choose the German translation.","Jag vet inte",["Ich bin müde","Ich weiß nicht","Ich weiß"],1]]}];
+      const reviewDialogue=[["Person A","Guten Morgen!","God morgon!"],["Person B","Hallo!","Hej!"],["Person A","Wie geht's?","Hur mår du?"],["Person B","Nicht gut.","Inte bra."],["Person B","Ich bin müde.","Jag är trött."],["Person B","Und dir?","Och du?"],["Person A","Ich bin hungrig.","Jag är hungrig."],["Person A","Tschüss!","Hej då!"],["Person B","Tschüss!","Hej då!"]];
+
+      const el=(tag,value,cls)=>{const node=document.createElement(tag);if(value!==undefined)node.textContent=value;if(cls)node.className=cls;return node;};
+      const action=(label,handler,cls)=>{const b=el("button",label,cls);b.type="button";b.onclick=handler;return b;};
+      const textsList=document.getElementById("texts-list");
+      const firstTextCard=el("section",undefined,"policy-card");
+      while(textsList.firstChild)firstTextCard.append(textsList.firstChild);
+      textsList.classList.remove("policy-card");
+      textsList.append(firstTextCard);
+      const secondTextCard=el("section",undefined,"policy-card");
+      secondTextCard.append(el("small","SECTION 1 · PRE-A1"),el("h2","Ich bin müde"),el("p","Dialogue · "+reviewDialogue.length+" lines","subtitle"),action("Read the dialogue →",()=>showDialog(2)));
+      textsList.append(secondTextCard);
+      const secondDialog=el("section",undefined,"policy-card");
+      secondDialog.id="dialog-detail-2";secondDialog.hidden=true;
+      secondDialog.append(action("← Back to texts",()=>showDialog(0),"skip"),el("small","SECTION 1 · TEXT 2 · PRE-A1"),el("h2","Ich bin müde"),el("p","Words from lessons 1–8","subtitle"));
+      const translations=[];
+      reviewDialogue.forEach(([speaker,german,swedish],index)=>{
+        const row=el("div");row.style.cssText="display:flex;align-items:center;gap:12px;margin:12px 0";
+        const body=el("div");body.style.flex="1";
+        const phrase=el("p");phrase.style.margin="4px 0";phrase.append(el("strong",german));
+        const translation=el("p",swedish,"subtitle");translation.hidden=true;translations.push(translation);
+        body.append(el("small",speaker),phrase,translation);
+        const audio=action("🔊",()=>playGerman(german),"answer-choice");audio.style.cssText="width:auto;min-width:44px";audio.setAttribute("aria-label","Listen to line "+(index+1));
+        row.append(body,audio);secondDialog.append(row);
+      });
+      const translationButton=action("Show translation",()=>{
+        const show=translationButton.getAttribute("aria-expanded")!=="true";
+        translations.forEach(p=>p.hidden=!show);translationButton.setAttribute("aria-expanded",String(show));translationButton.textContent=show?"Hide translation":"Show translation";
+      },"answer-choice");
+      translationButton.setAttribute("aria-expanded","false");secondDialog.append(translationButton);
+      document.getElementById("texts-panel").append(secondDialog);
+      const quizPanel=el("div");quizPanel.id="quiz-panel";quizPanel.hidden=true;
+      document.getElementById("texts-panel").after(quizPanel);
+      const quizList=el("div"),quizDetail=el("section",undefined,"policy-card");
+      quizDetail.hidden=true;quizPanel.append(quizList,quizDetail);
+      let activeQuiz=null,questionIndex=0,score=0;
+      function showQuizList(){activeQuiz=null;quizList.hidden=false;quizDetail.hidden=true;quizDetail.replaceChildren();}
+      reviewQuizzes.forEach((quiz,index)=>{
+        const card=el("section",undefined,"policy-card");
+        card.append(el("small","SECTION 1 · QUIZ "+(index+1)+" · PRE-A1"),el("h2",quiz.title),el("p",quiz.range+" · "+quiz.questions.length+" questions","subtitle"),action("Start quiz →",()=>startQuiz(quiz)));
+        quizList.append(card);
+      });
+      function startQuiz(quiz){activeQuiz=quiz;questionIndex=0;score=0;quizList.hidden=true;quizDetail.hidden=false;renderQuiz();}
+      function renderQuiz(){
+        quizDetail.replaceChildren(action("← Back to quizzes",showQuizList,"skip"),el("h2",activeQuiz.title));
+        if(questionIndex===activeQuiz.questions.length){
+          quizDetail.append(el("h2","Quiz complete!"),el("p","Your score: "+score+" / "+activeQuiz.questions.length),action("Try again",()=>startQuiz(activeQuiz)),action("Back to quizzes",showQuizList,"answer-choice"));return;
+        }
+        const [prompt,question,options,correct]=activeQuiz.questions[questionIndex];
+        quizDetail.append(el("p","Question "+(questionIndex+1)+" / "+activeQuiz.questions.length,"subtitle"),el("p",prompt),el("h2",question));
+        const feedback=el("p");feedback.setAttribute("role","status");
+        const buttons=options.map((option,index)=>action(option,()=>{
+          if(buttons.some(b=>b.disabled))return;
+          buttons.forEach(b=>b.disabled=true);
+          const right=index===correct;if(right)score++;
+          feedback.textContent=right?"Correct!":"Not quite. Correct answer: "+options[correct];
+          feedback.style.color=right?"var(--success)":"var(--error)";
+          buttons[correct].style.borderColor="var(--success)";
+          if(!right)buttons[index].style.borderColor="var(--error)";
+          quizDetail.append(action(questionIndex===activeQuiz.questions.length-1?"See results":"Continue",()=>{questionIndex++;renderQuiz();}));
+        },"answer-choice"));
+        quizDetail.append(...buttons,feedback);
+      }
+
       document.getElementById("open-dialog").onclick=()=>showDialog(true);
       document.getElementById("close-dialog").onclick=()=>showDialog(false);
       const dialogLines=["Hallo!","Hallo!","Wie geht's?","Gut, danke!","Und dir?","Sehr gut!","Tschüss!","Tschüss!"];
@@ -841,6 +906,8 @@ const playGerman = (() => {
         document.getElementById("flashcards-panel").hidden=key!=="flashcards";
         document.getElementById("texts-panel").hidden=key!=="texts";
         if(key==="texts")showDialog(false);
+        quizPanel.hidden=key!=="quiz";
+        if(key==="quiz")showQuizList();
         home.hidden=key!=="home";page.hidden=key==="home";
         if(key!=="home"){document.getElementById("tab-heading").textContent=tabs[key][0];document.getElementById("tab-description").textContent=tabs[key][1];}
         nav.querySelectorAll("button").forEach(b=>b.removeAttribute("aria-current"));
