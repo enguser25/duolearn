@@ -614,7 +614,9 @@ const playGerman = (() => {
       const lesson10 = [{"type":"match","pairs":[["Was","Vad"],["das","Det"],["ist","Är"],["Wie geht's?","Hur mår du?"]]},{"type":"choice","q":"Was ist das?","a":"Vad är det?","opts":["Hur mår du?","Vad är det?","Inte bra"]},{"type":"write","q":"Skriv 'är' (som i 'det är') på tyska.","a":"ist"},{"type":"build","q":"Vad är det?","a":"Was ist das","tokens":["das","ist","Was"]},{"type":"choice","q":"Was","a":"Vad","opts":["Vad","Var","Det"]},{"type":"write","q":"Skriv 'vad' på tyska.","a":"was"},{"type":"build","q":"Jag är trött.","a":"Ich bin müde","tokens":["müde","bin","Ich"]},{"type":"match","pairs":[["Was ist das?","Vad är det?"],["Und dir?","Och du?"],["Sehr gut","Mycket bra"],["Ich bin","Jag är"]]},{"type":"choice","q":"das","a":"Det","opts":["Du","Det","Bra"]},{"type":"build","q":"Vad är det?","a":"Was ist das","tokens":["das","ist","Was"]}];
       const lesson8 = [{"type":"match","pairs":[["Wie geht's?","Hur mår du?"],["Sehr gut","Mycket bra"],["Nicht gut","Inte bra"],["Und dir?","Och du?"]],"hint":"Repetera frågan och svaren."},{"type":"choice","q":"Wie geht's?","opts":["Hur mår du?","Hej då","Tack"],"a":"Hur mår du?"},{"type":"write","q":"Skriv 'bra' på tyska.","a":"gut"},{"type":"build","q":"Mycket bra.","tokens":["gut","Sehr"],"a":"Sehr gut"},{"type":"choice","q":"Und dir?","opts":["Och du?","Jag är trött","Hej"],"a":"Och du?"},{"type":"write","q":"Skriv 'inte' på tyska.","a":"nicht"},{"type":"build","q":"Inte bra.","tokens":["gut","Nicht"],"a":"Nicht gut"},{"type":"match","pairs":[["Hallo","Hej"],["Danke","Tack"],["Ich bin müde","Jag är trött"],["Und dir?","Och du?"]],"hint":"Repetera hälsningar och hur du mår."},{"type":"choice","q":"Ich bin müde.","opts":["Jag är trött","Du är trött","Jag är sjuk"],"a":"Jag är trött"},{"type":"build","q":"Hur mår du?","tokens":["geht's","Wie"],"a":"Wie geht's"}];
       const lesson11 = [{"type":"match","pairs":[["Ich","Jag"],["weiß","Vet"],["nicht","Inte"],["Ich weiß nicht","Jag vet inte"]],"hint":"weiß = vet. Ich weiß nicht = jag vet inte."},{"type":"choice","q":"Ich weiß nicht.","opts":["Jag vet inte","Jag är trött","Jag är här"],"a":"Jag vet inte"},{"type":"write","q":"Skriv 'vet' (som i jag vet) på tyska.","a":"weiß","hint":"Du kan också skriva weiss."},{"type":"build","q":"Jag vet.","tokens":["weiß","Ich"],"a":"Ich weiß"},{"type":"choice","q":"Ich weiß.","opts":["Jag är här","Jag vet","Jag vet inte"],"a":"Jag vet"},{"type":"write","q":"Skriv 'inte' på tyska.","a":"nicht"},{"type":"build","q":"Jag vet inte.","tokens":["nicht","Ich","weiß"],"a":"Ich weiß nicht"},{"type":"match","pairs":[["Ich weiß","Jag vet"],["Ich weiß nicht","Jag vet inte"],["Ich bin","Jag är"],["Nicht gut","Inte bra"]]},{"type":"choice","q":"weiß","opts":["Är","Inte","Vet"],"a":"Vet"},{"type":"build","q":"Jag vet inte.","tokens":["weiß","nicht","Ich"],"a":"Ich weiß nicht"}];
-      let currentLesson=1, qs=lesson1;
+      const lesson12=[{"type":"match","pairs":[["Wo","Var"],["Er","Han"],["Sie","Hon"],["ist","Är"]]},{"type":"choice","q":"Wo bist du?","a":"Var är du?","opts":["Hur mår du?","Var är du?","Vad är det?"]},{"type":"write","q":"Skriv 'var' på tyska.","a":"wo"},{"type":"build","q":"Han är här.","a":"Er ist hier","tokens":["hier","ist","Er"]},{"type":"choice","q":"Sie ist da.","a":"Hon är där","opts":["Han är där","Hon är där","Hon är här"]},{"type":"write","q":"Skriv 'hon' på tyska.","a":"sie"},{"type":"build","q":"Var är du?","a":"Wo bist du","tokens":["du","bist","Wo"]},{"type":"match","pairs":[["Er ist hier","Han är här"],["Sie ist da","Hon är där"],["Ich bin hier","Jag är här"],["Du bist da","Du är där"]]},{"type":"choice","q":"Er ist hier.","a":"Han är här","opts":["Han är där","Hon är här","Han är här"]},{"type":"build","q":"Hon är där.","a":"Sie ist da","tokens":["da","ist","Sie"]}];
+ const lesson13=[{"type":"match","pairs":[["Wo","Var"],["Er","Han"],["Sie","Hon"],["hier","Här"]]},{"type":"choice","q":"Er ist da.","a":"Han är där","opts":["Han är här","Hon är där","Han är där"]},{"type":"write","q":"Skriv 'han' på tyska.","a":"er"},{"type":"build","q":"Hon är här.","a":"Sie ist hier","tokens":["hier","ist","Sie"]},{"type":"choice","q":"Wo bist du?","a":"Var är du?","opts":["Vad är det?","Var är du?","Hur mår du?"]},{"type":"write","q":"Skriv 'var' på tyska.","a":"wo"},{"type":"build","q":"Han är där.","a":"Er ist da","tokens":["da","ist","Er"]},{"type":"match","pairs":[["Sie ist hier","Hon är här"],["Er ist da","Han är där"],["Ich bin müde","Jag är trött"],["Wo bist du?","Var är du?"]]},{"type":"choice","q":"Sie ist hier.","a":"Hon är här","opts":["Hon är här","Han är här","Hon är där"]},{"type":"build","q":"Var är du?","a":"Wo bist du","tokens":["du","bist","Wo"]}];
+ let currentLesson=1, qs=lesson1;
       const lessons=[lesson1,lesson2,lesson3,lesson4];
       if(document.getElementById("start-lesson5"))lessons.push(lesson5);
       if(document.getElementById("start-lesson6"))lessons.push(lesson6);
@@ -623,6 +625,8 @@ const playGerman = (() => {
       if(document.getElementById("start-lesson9"))lessons.push(lesson9);
       if(document.getElementById("start-lesson10"))lessons.push(lesson10);
       if(document.getElementById("start-lesson11"))lessons.push(lesson11);
+ if(document.getElementById("start-lesson12"))lessons.push(lesson12);
+ if(document.getElementById("start-lesson13"))lessons.push(lesson13);
       try { if(!localStorage.getItem("duolearn_curriculum_v2")) { if(localStorage.getItem("duolearn_lesson6_done")==="true") { localStorage.setItem("duolearn_lesson7_done","true"); localStorage.removeItem("duolearn_lesson6_done"); } localStorage.setItem("duolearn_curriculum_v2","true"); } } catch(_) {}
       const completedLessons=new Set();
       for(let n=1;n<=lessons.length;n++){
@@ -660,7 +664,7 @@ const playGerman = (() => {
       document.getElementById("start-lesson4").onclick=()=>startLesson(4);
       if(document.getElementById("start-lesson5"))document.getElementById("start-lesson5").onclick=()=>startLesson(5);
       if(document.getElementById("start-lesson6"))document.getElementById("start-lesson6").onclick=()=>startLesson(6);
-      for(let n=7;n<=11;n++){const btn=document.getElementById("start-lesson"+n);if(btn)btn.onclick=()=>startLesson(n);}
+      for(let n=7;n<=13;n++){const btn=document.getElementById("start-lesson"+n);if(btn)btn.onclick=()=>startLesson(n);}
       function celebrate(){
         if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
         const canvas=document.createElement("canvas");
@@ -732,7 +736,7 @@ const playGerman = (() => {
           if(currentLesson>=5)pool.push("hungrig","durstig","krank");
           if(currentLesson>=7)pool.push("nicht","und","dir","Wie","geht's");
           if(currentLesson>=9)pool.push("Was","ist","das");
-          if(currentLesson>=11)pool.push("weiß");
+          if(currentLesson>=11)pool.push("weiß"); if(currentLesson>=12)pool.push("Wo","Er","Sie");
           const extras=pool.filter(w=>!tokens.some(t=>norm(t)===norm(w)));
           for(let k=0;k<2;k++){const pos=Math.floor(Math.random()*extras.length);tokens.push(extras.splice(pos,1)[0]);}
           for(let k=tokens.length-1;k>0;k--){const pos=Math.floor(Math.random()*(k+1));[tokens[k],tokens[pos]]=[tokens[pos],tokens[k]];}
@@ -858,7 +862,7 @@ const playGerman = (() => {
       const sectionPicker=document.getElementById("flash-section");
       flashSections.forEach((section,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=t(section.title+" · "+section.cards.length+" words");sectionPicker.append(option);});
       const lessonPicker=document.getElementById("flash-lesson");
-      const extraCards=[["Was","Vad"],["ist","Är"],["das","Det"],["Was ist das?","Vad är det?"],["weiß","Vet"],["Ich weiß","Jag vet"],["Ich weiß nicht","Jag vet inte"]];
+      const extraCards=[["Was","Vad"],["ist","Är"],["das","Det"],["Was ist das?","Vad är det?"],["weiß","Vet"],["Ich weiß","Jag vet"],["Ich weiß nicht","Jag vet inte"],["Wo","Var"],["Er","Han"],["Sie","Hon"],["Wo bist du?","Var är du?"]];
       const cardIndexByWord=new Map([...flashSections[0].cards,...extraCards].map(card=>[card[0].toLowerCase(),card]));
       const lessonWords=[
         ["Hallo","Ja","Nein","Danke","Bitte"],
@@ -871,7 +875,9 @@ const playGerman = (() => {
         ["Wie geht's?","gut","sehr","nicht","und","Und dir?","Nicht gut","müde","krank"],
         ["Was","ist","das","Was ist das?","Hallo","Danke"],
         ["Was","ist","das","Was ist das?","Wie geht's?","Und dir?","gut","sehr","ich","bin","müde"],
-        ["ich","weiß","nicht","Ich weiß","Ich weiß nicht"]
+        ["ich","weiß","nicht","Ich weiß","Ich weiß nicht"],
+["Wo","Er","Sie","ist","hier","da","Wo bist du?"],
+["Wo","Er","Sie","ist","hier","da","Wo bist du?"]
       ];
       const lessonCards=lessonWords.map(words=>words.map(word=>cardIndexByWord.get(word.toLowerCase())).filter(Boolean));
       function populateLessons(){
