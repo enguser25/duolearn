@@ -17,7 +17,7 @@
   display:block; margin:18px 0 8px; font-size:13px;
   font-weight:800; color:var(--muted);
 }
-#flash-section, #flash-lesson {
+#flash-section, #flash-lesson, #onboarding-language {
   appearance:none; -webkit-appearance:none; display:block;
   width:100%; min-height:54px; margin:0 0 16px;
   padding:14px 46px 14px 16px; border:1.5px solid var(--primary);
@@ -30,17 +30,20 @@
 #flash-section:hover, #flash-lesson:hover { background-color:color-mix(in srgb,var(--primary) 20%,var(--surface)); }
 #flash-section:focus-visible, #flash-lesson:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
 #flash-section option, #flash-lesson option { background:var(--surface); color:var(--text); }
-  </style>
+  #onboarding-language {min-height:72px;font-size:20px;margin-top:24px;}
+#language-onboarding:not([hidden]) ~ #onboarding {display:none!important;}
+</style>
 </head>
 <body>
   <p id="verification-notice" role="status" hidden style="max-width:720px;margin:16px auto;padding:16px 20px;border:1px solid #94A3B877;border-radius:12px;background:var(--surface);color:var(--text);line-height:1.6"></p>
   <p id="account-loading" role="status" style="padding:24px;text-align:center">Loading DuoLearn…</p>
+  <main id="language-onboarding" class="onboarding" hidden><div class="panel"><div class="brand">DuoLearn</div><h1>🌐 Which language do you prefer?</h1><p class="subtitle">Välj språk / Choose your language</p><select id="onboarding-language" aria-label="Välj språk / Choose your language"><option value="sv">🇸🇪 Svenska</option><option value="en">🇬🇧 English</option></select><button id="language-continue" type="button" style="margin-top:24px">Continue</button></div></main>
   <main id="onboarding" class="onboarding" hidden>
     <div class="panel">
       <div class="brand">DuoLearn</div>
       <h1>How did you hear about us?</h1>
       <p class="subtitle">Just one quick question before you get started.</p>
-      <section class="policy-card" style="margin-bottom:16px"><h2 id="onboarding-language-heading">🌐 Which language do you prefer?</h2><select id="onboarding-language" aria-labelledby="onboarding-language-heading" class="answer-choice" style="width:100%;min-height:48px;font:inherit"><option value="sv">🇸🇪 Svenska</option><option value="en">🇬🇧 English</option></select></section>
+      
       <form id="source-form">
         <fieldset>
           <legend>Where did you hear about DuoLearn?</legend>
@@ -293,7 +296,15 @@
   });
   document.querySelectorAll(".dialog-translation").forEach(n=>n.textContent=meaning(n.textContent));
   const onboardingPicker=document.getElementById("onboarding-language");
-  if(onboardingPicker){onboardingPicker.value=language;onboardingPicker.addEventListener("change",()=>{try{localStorage.setItem("duolearn_language",onboardingPicker.value);location.reload();}catch{onboardingPicker.value=language;}});}
+  if(onboardingPicker){
+    onboardingPicker.value=language;
+    const screen=document.getElementById("language-onboarding");
+    const source=document.getElementById("onboarding");
+    function showLanguage(){let chosen=false;try{chosen=!!localStorage.getItem("duolearn_language");}catch{}screen.hidden=source.hidden||chosen;}
+    new MutationObserver(showLanguage).observe(source,{attributes:true,attributeFilter:["hidden"]});
+    showLanguage();
+    document.getElementById("language-continue").addEventListener("click",()=>{try{localStorage.setItem("duolearn_language",onboardingPicker.value);location.reload();}catch{screen.hidden=true;}});
+  }
   const picker=document.getElementById("language-select");
   if(picker){picker.value=language;picker.addEventListener("change",()=>{
     if(!["sv","en"].includes(picker.value))return;
